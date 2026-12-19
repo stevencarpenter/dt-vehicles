@@ -1,0 +1,44 @@
+# Unreal build output and caches
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+*.xcworkspace/
+*.xcodeproj/
+compile_commands.json
+.cache/
+
+# Rust
+target/
+
+# Blender vehicle models and review sheets, rebuilt by `just vehicles`
+tools/vehicles/out/
+
+# Python
+__pycache__/
+.venv/
+.ruff_cache/
+
+# JetBrains: share .idea/ (overrides a global ignore); .idea/.gitignore drops the per-user files.
+!/.idea/
+
+# Local tools
+/floorplan/
+.claude/settings.local.json
+.lavish/
+.DS_Store
+
+# pi harness state: task logs from background runs, never committed
+/.pi/
+
+# Video examples
+video-examples/
+.codegraph/
+.idea/
+# The editor writes its asset-preview lighting profiles here; no project setting.
+Config/DefaultEditor.ini
+
+*.iml
+.idea/
