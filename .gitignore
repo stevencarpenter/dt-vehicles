@@ -42,3 +42,6 @@ Config/DefaultEditor.ini
 
 *.iml
 .idea/
+
+# Official example mods pack, downloaded from the Dirt Town Discord
+vendor/

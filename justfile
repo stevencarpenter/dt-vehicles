@@ -3,6 +3,8 @@
 
 blender := "/Applications/Blender.app/Contents/MacOS/Blender"
 dt_mods := env_var_or_default("DT_MODS", "")
+dt_home := env_var_or_default("DT_HOME", env_var("HOME") / "Library/Application Support/Dirt Town")
+dt_backups := env_var_or_default("DT_BACKUPS", env_var("HOME") / "Documents/dirt-town-backups")
 
 # Build every machine (or the named generators) into mods/.
 build *names:
@@ -42,6 +44,40 @@ uninstall:
     for d in "${dests[@]}"; do
         for m in "$d"/dtv_*/; do rm -rf "$m"; echo "removed $m"; done
     done
+
+# Archive each Steam profile folder (saves, settings, mods, logs) into DT_BACKUPS. Quit the game first.
+backup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if pgrep -x "Dirt Town" >/dev/null; then echo "Dirt Town is running: quit it first" >&2; exit 1; fi
+    mkdir -p "{{dt_backups}}"
+    cd "{{dt_home}}"
+    stamp=$(date +%Y%m%d-%H%M%S)
+    for p in */; do
+        p=${p%/}
+        [[ $p =~ ^[0-9]+$ ]] || continue
+        out="{{dt_backups}}/dirt-town-$p-$stamp.tgz"
+        tar -czf "$out" "$p"
+        echo "$out: $(tar -tzf "$out" | rg -c '\.save$') save files, $(du -h "$out" | cut -f1)"
+    done
+
+# Restore a profile from a backup archive; the current profile folder is renamed, not deleted. Quit the game first.
+restore archive:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if pgrep -x "Dirt Town" >/dev/null; then echo "Dirt Town is running: quit it first" >&2; exit 1; fi
+    archive=$(cd "$(dirname "{{archive}}")" && pwd)/$(basename "{{archive}}")
+    p=$(tar -tzf "$archive" | head -1 | cut -d/ -f1)
+    if [ -z "$p" ] || tar -tzf "$archive" | rg -qv "^$p(/|$)"; then echo "$archive: not one profile folder" >&2; exit 1; fi
+    cd "{{dt_home}}"
+    if [ -e "$p" ]; then
+        aside="$p.before-restore-$(date +%Y%m%d-%H%M%S)"
+        mv "$p" "$aside"
+        echo "moved the current profile to {{dt_home}}/$aside"
+    fi
+    tar -xzf "$archive"
+    echo "restored {{dt_home}}/$p from $archive"
+    echo "If Steam reports a cloud conflict at the next start, choose the local files."
 
 # Show what the newest game log says about mods.
 log:
