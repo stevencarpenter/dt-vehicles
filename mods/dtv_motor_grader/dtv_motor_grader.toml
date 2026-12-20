@@ -303,6 +303,69 @@ side = "rear"
 at = [0.0, 0.95, -2.86]
 drawn = false
 
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"
+gain = 0.242
+load_lift = 0.55
+cylinders = 6
+firing_order = [1, 5, 3, 6, 2, 4]
+runners_m = [0.7, 0.52, 0.34, 0.32, 0.5, 0.68]
+pipe_m = 1.1
+muffler_m = 0.55
+muffler_area = 5.0
+stack_m = 0.9
+packing_hz = 1400
+outlet_hz = 1450
+block_modes_hz = [600, 1050, 1700, 2600, 3900]
+turbo = 1.1
+spool_s = 0.7
+fan = 1.3
+samples = [{ file = "engine_medium_loader_1.wav", rpm = 651 }, { file = "engine_medium_loader_2.wav", rpm = 747 }, { file = "engine_medium_loader_3.wav", rpm = 1125 }, { file = "engine_medium_loader_4.wav", rpm = 1834 }]
+sample_gain = 0.71
+sample_load_db = 3.0
+start = { file = "loader_start.wav", gain = 1.0 }
+
+[[pump_voice]]
+pump = "pump"
+whine = false
+relief = { file = "relief_valve_hiss.wav", gain = 1.0, pitch = 1.0 }
+
+[[drive_voice]]
+driveline_whine = 0.006
+driveline_hiss = 0.1
+driveline_hz = 1050
+driveline_speed = 8.0
+driveline_hiss_hz = 410
+brake_hiss = "dump_truck_hiss.wav"
+brake_hiss_gain = 0.3
+brake_hiss_from = 2.0
+brake_hiss_pitch = 0.2
+park_brake = "dump_truck_hiss.wav"
+park_brake_gain = 0.3
+ground_gravel = "tyres_gravel.wav"
+ground_gravel_gain = 0.6
+ground_speed = 3.0
+
+[[horn]]
+file = "horn_1.wav"
+release_s = 5.23
+pitch = 1.0
+
+[[ram_voice]]
+ram = "lift_ram"
+hydraulic_raise = "hydraulic_raise.wav"
+hydraulic_lower = "hydraulic_lower.wav"
+hydraulic_gain = 0.04
+
+[[klonk]]
+name = "klonk"
+files = ["dozer_klonk_1.wav", "dozer_klonk_2.wav", "dozer_klonk_3.wav", "dozer_klonk_7.wav", "dozer_klonk_5.wav", "dozer_klonk_6.wav", "dozer_klonk_4.wav"]
+gain = 1.2
+pitch = 0.2
+spread = 0.35
+bangs = ["moldboard"]
+
 [model]
 file = "dtv_motor_grader.mesh"
 rig = "dtv_motor_grader_rig.toml"

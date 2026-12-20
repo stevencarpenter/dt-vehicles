@@ -4,7 +4,7 @@ format = 2
 id = "dtv_motor_grader"
 name = "Motor grader (140 class, 12 ft moldboard)"
 author = "dt-vehicles"
-version = 1
+version = 2
 
 [[item]]
 id = "dtv_motor_grader"

@@ -59,8 +59,7 @@ parent = "base"
 child = "house"
 at = [0.0, 0.62, 0.0]
 axis = [0.0, 1.0, 0.0]
-min_deg = -175
-max_deg = 175
+turns = true
 
 [[joint]]
 name = "boom"
@@ -190,10 +189,16 @@ name = "travel"
 throttle = "throttle.value"
 steer = "steer.value"
 
+# Boom, stick and bucket share the main pumps' power; the levers hold the engine off idle.
 [[pump]]
 name = "pump"
 engine = "engine"
+drive = "drive"
+relief_load = 2.0
+power = 13200
+swash_s = 0.3
 
+# Let go, the swing brake stops the house and holds it; the swing has its own pump circuit.
 [[ram]]
 name = "swing_ram"
 joint = "swing"
@@ -201,6 +206,8 @@ pump = "pump"
 ask = "swing.value"
 rate_deg = 54.0
 relief = 9000
+brake = 72000
+own_flow = true
 
 [[ram]]
 name = "boom_ram"
@@ -209,6 +216,7 @@ pump = "pump"
 ask = "boom.value"
 rate_deg = 22.0
 relief = 70000
+rise_s = 0.25
 
 [[ram]]
 name = "stick_ram"
@@ -217,6 +225,7 @@ pump = "pump"
 ask = "stick.value"
 rate_deg = 28.0
 relief = 35000
+rise_s = 0.25
 
 [[ram]]
 name = "bucket_ram"
@@ -225,6 +234,7 @@ pump = "pump"
 ask = "bucket.value"
 rate_deg = 50.0
 relief = 25000
+rise_s = 0.25
 
 [[ram]]
 name = "blade_ram"
@@ -268,6 +278,7 @@ brake_rise_s = 0.1
 pivot_speed = 0.5
 turn_speed = 0.5
 load_sense = 0.5
+auto_idle_s = 4.0
 
 [[recovery]]
 body = "base"
@@ -280,6 +291,56 @@ body = "base"
 side = "rear"
 at = [0.0, 0.427, -0.72]
 drawn = false
+
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"
+gain = 0.2
+load_lift = 0.45
+samples = [{ file = "engine_excavator_1.wav", rpm = 1000 }, { file = "engine_excavator_2.wav", rpm = 1473, at_rpm = 1500 }, { file = "engine_excavator_3.wav", rpm = 1745 }]
+sample_gain = 1.57
+sample_load_db = 3.0
+start = { file = "excavator_start.wav", gain = 1.6, fade_s = 0.5 }
+
+[[pump_voice]]
+pump = "pump"
+whine = false
+relief = { file = "relief_valve_hiss.wav", gain = 1.0, pitch = 1.0 }
+
+[[track_voice]]
+speeds = { left = "drive.left_speed", right = "drive.right_speed" }
+hits = ["excavator_track_hit_1.wav", "excavator_track_hit_2.wav", "excavator_track_hit_3.wav", "excavator_track_hit_4.wav", "excavator_track_hit_5.wav", "excavator_track_hit_6.wav", "excavator_track_hit_7.wav", "excavator_track_hit_8.wav", "excavator_track_hit_9.wav", "excavator_track_hit_10.wav", "excavator_track_hit_11.wav", "excavator_track_hit_12.wav", "excavator_track_hit_13.wav", "excavator_track_hit_14.wav", "excavator_track_hit_15.wav", "excavator_track_hit_16.wav", "excavator_track_hit_17.wav", "excavator_track_hit_18.wav", "excavator_track_hit_19.wav", "excavator_track_hit_20.wav", "excavator_track_hit_21.wav", "excavator_track_hit_22.wav", "excavator_track_hit_23.wav", "excavator_track_hit_24.wav"]
+beds = [{ file = "excavator_track_bed_1.wav", speed = 1.5 }]
+hit_gain = 1.0
+bed_gain = 2.0
+bed_stretch = 1.25
+full_speed = 1.5
+pick_spread = 0.35
+pitch_spread = 0.075
+level_spread_db = 2.0
+asphalt_hz = 20000
+dirt_hz = 5000
+grass_hz = 4500
+gravel_hz = 8000
+mud_hz = 2500
+snow_hz = 3000
+asphalt_gain = 2.0
+gravel_gain = 1.4
+
+[[klonk]]
+name = "klonk"
+files = ["excavator_klonk_3.wav", "excavator_klonk_8.wav", "excavator_klonk_7.wav", "excavator_klonk_1.wav", "excavator_klonk_6.wav", "excavator_klonk_2.wav", "excavator_klonk_4.wav", "excavator_klonk_on_hard.wav", "excavator_klonk_5.wav"]
+gain = 1.5
+pitch = 0.2
+spread = 0.35
+bangs = ["boom", "stick", "bucket"]
+bang_from = 0.2
+bang_hard = 1.5
+
+[[horn]]
+file = "horn_2.wav"
+release_s = 3.71
+pitch = 1.05
 
 [model]
 file = "dtv_excavator_mini.mesh"

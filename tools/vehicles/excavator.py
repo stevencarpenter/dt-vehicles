@@ -10,10 +10,10 @@ one maker's machine):
 - Mini: operating mass 5.5 t; net power 33 kW; track gauge 1.55 m with 400 mm rubber tracks;
   overall width 1.96 m; house radius 0.98 m (zero tail swing); swing speed 9 rpm; travel 2.8 and
   4.5 km/h; bucket 0.60 m wide.
-- The installed game build has no endless slew (no joint 'turns'), so the house swings 175
-  degrees either way. It has no quick coupler either, so each bucket is fixed to its stick.
+- The house slews endlessly (joint 'turns') with a swing brake, as the staging3 build allows.
+- There is no quick coupler yet, so each bucket is fixed to its stick.
 - The bucket linkage is drawn as one cylinder from the stick to the bucket, without the rocker
-  and link (the build has no [[rocker_link]] rig row).
+  and link.
 """
 # pyright: reportAttributeAccessIssue=false
 
@@ -22,6 +22,7 @@ import math
 import geom as g
 import parts as P
 import undercarriage as U
+import voices as V
 from geom import block, box, cylinder, lathe, plate, side_prism
 
 YELLOW = "#e0a812"
@@ -55,7 +56,7 @@ def _elev(p0, p1):
 
 
 class Excavator:
-    VERSION = 1
+    VERSION = 2
 
     # Spec values, set from the keyword arguments of each instance below.
     MOD_ID: str
@@ -696,8 +697,7 @@ class Excavator:
                 "child": "house",
                 "at": list(self.slew_at),
                 "axis": [0.0, 1.0, 0.0],
-                "min_deg": -175,
-                "max_deg": 175,
+                "turns": True,
             },
             {
                 "name": "boom",
@@ -738,6 +738,9 @@ class Excavator:
                 "ask": "swing.value",
                 "rate_deg": self.swing_rate,
                 "relief": self.swing_relief,
+                "#": "Let go, the swing brake stops the house and holds it; the swing has its own pump circuit.",
+                "brake": self.swing_relief * 8,
+                "own_flow": True,
             },
             {
                 "name": "boom_ram",
@@ -746,6 +749,7 @@ class Excavator:
                 "ask": "boom.value",
                 "rate_deg": self.boom_rate,
                 "relief": self.boom_relief,
+                "rise_s": 0.25,
             },
             {
                 "name": "stick_ram",
@@ -754,6 +758,7 @@ class Excavator:
                 "ask": "stick.value",
                 "rate_deg": self.stick_rate,
                 "relief": self.stick_relief,
+                "rise_s": 0.25,
             },
             {
                 "name": "bucket_ram",
@@ -762,6 +767,7 @@ class Excavator:
                 "ask": "bucket.value",
                 "rate_deg": self.bucket_rate,
                 "relief": self.bucket_relief,
+                "rise_s": 0.25,
             },
         ]
         controls = [
@@ -904,7 +910,17 @@ class Excavator:
             ],
             "control": controls,
             "filter": [{"name": "travel", "throttle": "throttle.value", "steer": "steer.value"}],
-            "pump": [{"name": "pump", "engine": "engine"}],
+            "pump": [
+                {
+                    "#": "Boom, stick and bucket share the main pumps' power; the levers hold the engine off idle.",
+                    "name": "pump",
+                    "engine": "engine",
+                    "drive": "drive",
+                    "relief_load": 2.0,
+                    "power": round(self.power * 0.4),
+                    "swash_s": 0.3,
+                }
+            ],
             "ram": rams,
             "track_pair": [
                 {
@@ -943,6 +959,7 @@ class Excavator:
                     "pivot_speed": 0.5,
                     "turn_speed": 0.5,
                     "load_sense": 0.5,
+                    "auto_idle_s": 4.0,
                 }
             ],
             "recovery": [
@@ -959,6 +976,12 @@ class Excavator:
                     "drawn": False,
                 },
             ],
+            **V.crawler(
+                "excavator",
+                bangs=["boom", "stick", "bucket"],
+                gain_scale=1.0 if self.scale >= 1 else 0.8,
+                horn_pitch=0.972 if self.scale >= 1 else 1.05,
+            ),
             "model": {"file": self.MESH, "rig": self.RIG, "color": self.paint},
             "lamp": [
                 {

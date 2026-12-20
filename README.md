@@ -1,6 +1,6 @@
 # Dirt Town machine mods
 
-Seven construction machines for Dirt Town, built as native mods (mod format 2: TOML items, a packed
+Seven construction machines and an off-road wrecker for Dirt Town, built as native mods (mod format 2: TOML items, a packed
 `.mesh` model and a rig file each). A Python generator in `tools/vehicles/` writes every file in
 `mods/`. Edit the generator, not the generated files.
 
@@ -13,6 +13,19 @@ Seven construction machines for Dirt Town, built as native mods (mod format 2: T
 | `mods/dtv_excavator_mini` | Mini excavator, rubber tracks, backfill blade, zero tail swing | 5.5 t |
 | `mods/dtv_motor_grader` | Motor grader, articulated, drawbar, circle and side-shift moldboard | 12 ft moldboard |
 | `mods/dtv_scraper` | Wheel tractor-scraper, bowl, apron and ejector | 15 m3 heaped |
+| `mods/dtv_heavy_wrecker` | Off-road wrecker on 54 in tyres: boom, front winch, pin hitch (modelled in Blender) | 6,555 kg |
+
+The wrecker's cab and hood are cut from "1952 International R190 Snowplow" by Coyote56 on 3D Warehouse, used under the 3D Warehouse General Model License. Its fenders, chassis, wheels, plow, dump body and badge are removed. `just fetch-cab` downloads the source model into the git-ignored `vendor/` folder before a build.
+
+## Sounds
+
+The machines use the game's own recordings and mixer figures, taken from the official example mods
+pack that the developers share on the Dirt Town Discord. The pack is not in git. To build:
+
+1. Unzip the pack so that `vendor/dt-mods-example/examples/` exists (`vendor/` is git-ignored).
+2. Run `just build`. It copies each WAV an item names into its mod folder. Git ignores those WAVs.
+
+`tools/vehicles/voices.py` says which example machine each of ours sounds like.
 
 Each generator's docstring lists the published figures it uses (masses, power, dimensions, speeds)
 and what is inference.
@@ -49,10 +62,11 @@ To share a mod, use the game's Mods page, which uploads a mod folder to the Stea
 
 ## Limits
 
-- The installed game build is older than the published modding guide. The items use only the keys
-  that build accepts, so these features are absent: an endless excavator slew (the house swings
-  175 degrees each way), the quick coupler, the bucket rocker and link, and the ram swing brake.
-- The machines have no sounds.
+- The mods use keys of the staging3 beta (for example the excavators' endless slew and swing brake,
+  and the dump truck's telescopic hoist). A game on the default Steam branch refuses them. Publish
+  them with PUBLISH PREVIEW, not UPDATE WORKSHOP.
+- The excavators have no quick coupler, and the bucket rocker and link are not drawn.
+- The machines have no Luau scripts, so the tools klonk only when another machine hits them.
 - The scraper's bowl is not a game container, so its load is not counted or sold.
 - Every crawler uses the game's hydrostatic drive, so the large dozer's powershift is modelled as
   three speed ranges.

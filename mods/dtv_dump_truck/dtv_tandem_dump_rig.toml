@@ -54,13 +54,11 @@ at = [0.62, 0.557, -2.3]
 axis = [1.0, 0.0, 0.0]
 angle = 1
 
-[[cylinder]]
-base = "hoist_base"
-end = "hoist_end"
-barrel = "hoist_barrel"
-shaft = "hoist_shaft"
-barrel_length_m = 1.1
-pin_axis = [1.0, 0.0, 0.0]
+[[telescope]]
+parts = ["hoist_stage0", "hoist_stage1", "hoist_stage2", "hoist_stage3", "hoist_stage4", "hoist_stage5", "hoist_stage6"]
+from = 2
+to = 3
+stage_len = 0.72
 
 [[posed]]
 part = "tailgate"

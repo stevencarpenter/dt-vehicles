@@ -19,13 +19,14 @@ import math
 
 import geom as g
 import parts as P
+import voices as V
 from geom import block, box, cylinder, lathe, plate
 
 MOD_ID = "dtv_motor_grader"
 ITEM_ID = "dtv_motor_grader"
 NAME = "Motor grader"
 MOD_NAME = "Motor grader (140 class, 12 ft moldboard)"
-VERSION = 1
+VERSION = 2
 MESH = ITEM_ID + ".mesh"
 RIG = ITEM_ID + "_rig.toml"
 
@@ -722,6 +723,18 @@ def item():
         "recovery": [
             {"body": "front_frame", "side": "front", "at": [0.0, 0.85, 7.02], "drawn": False},
             {"body": "rear_frame", "side": "rear", "at": [0.0, 0.95, -2.86], "drawn": False},
+        ],
+        **V.wheeled("loader", horn_take="horn_1", horn_pitch=1.0),
+        "ram_voice": [V.ram_voice("lift_ram")],
+        "klonk": [
+            {
+                "name": "klonk",
+                "files": V.KLONKS["dozer"],
+                "gain": 1.2,
+                "pitch": 0.2,
+                "spread": 0.35,
+                "bangs": ["moldboard"],
+            }
         ],
         "model": {
             "file": MESH,

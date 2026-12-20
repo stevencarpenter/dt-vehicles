@@ -45,3 +45,6 @@ Config/DefaultEditor.ini
 
 # Official example mods pack, downloaded from the Dirt Town Discord
 vendor/
+
+# The game's recordings, copied from vendor/ by the build; not ours to publish in git
+mods/**/*.wav

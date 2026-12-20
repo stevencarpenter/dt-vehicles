@@ -230,6 +230,57 @@ side = "rear"
 at = [0.0, 0.8, -2.3]
 drawn = false
 
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"
+gain = 0.25
+load_lift = 0.45
+cylinders = 6
+samples = [{ file = "engine_dozer_1.wav", rpm = 850 }, { file = "engine_dozer_2.wav", rpm = 966, at_rpm = 1300 }, { file = "engine_dozer_3.wav", rpm = 982, at_rpm = 1800 }, { file = "engine_dozer_4.wav", rpm = 1238 }]
+sample_gain = 1.38
+sample_load_db = 3.0
+start = { file = "dozer_start.wav", gain = 1.6, fade_s = 0.3 }
+
+[[pump_voice]]
+pump = "pump"
+whine = false
+relief = { file = "relief_valve_hiss.wav", gain = 1.0, pitch = 1.0 }
+
+[[track_voice]]
+speeds = { left = "drive.left_speed", right = "drive.right_speed" }
+hits = ["track_hit_1.wav", "track_hit_2.wav", "track_hit_3.wav", "track_hit_4.wav", "track_hit_5.wav", "track_hit_6.wav", "track_hit_7.wav", "track_hit_8.wav", "track_hit_9.wav", "track_hit_10.wav", "track_hit_11.wav", "track_hit_12.wav", "track_hit_13.wav", "track_hit_14.wav", "track_hit_15.wav", "track_hit_16.wav", "track_hit_17.wav", "track_hit_18.wav", "track_hit_19.wav", "track_hit_20.wav", "track_hit_21.wav", "track_hit_22.wav", "track_hit_23.wav", "track_hit_24.wav"]
+beds = [{ file = "track_bed_1.wav", speed = 0.5 }, { file = "track_bed_2.wav", speed = 1.0 }, { file = "track_bed_3.wav", speed = 1.6 }, { file = "track_bed_4.wav", speed = 2.4 }]
+hit_gain = 1.0
+bed_gain = 2.0
+bed_stretch = 1.25
+full_speed = 1.5
+pick_spread = 0.35
+pitch_spread = 0.075
+level_spread_db = 2.0
+asphalt_hz = 20000
+dirt_hz = 5000
+grass_hz = 4500
+gravel_hz = 8000
+mud_hz = 2500
+snow_hz = 3000
+asphalt_gain = 2.0
+gravel_gain = 1.4
+
+[[klonk]]
+name = "klonk"
+files = ["dozer_klonk_1.wav", "dozer_klonk_2.wav", "dozer_klonk_3.wav", "dozer_klonk_7.wav", "dozer_klonk_5.wav", "dozer_klonk_6.wav", "dozer_klonk_4.wav"]
+gain = 1.5
+pitch = 0.2
+spread = 0.35
+bangs = ["blade", "ripper"]
+bang_from = 0.2
+bang_hard = 1.5
+
+[[horn]]
+file = "horn_2.wav"
+release_s = 3.71
+pitch = 0.954
+
 [model]
 file = "dtv_dozer_large.mesh"
 rig = "dtv_dozer_large_rig.toml"

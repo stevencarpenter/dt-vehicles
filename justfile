@@ -84,3 +84,10 @@ log:
     #!/usr/bin/env bash
     f=$(ls -t "$HOME/Library/Application Support/Dirt Town"/*/log/run.*.log | head -1)
     echo "$f"; rg "mod: " "$f"
+
+# Download the third-party International R190 model the wrecker's cab and hood are cut from
+# (3D Warehouse, "1952 International R190 Snowplow" by Coyote56, General Model License).
+# It stays in the git-ignored vendor/ folder: the licence does not allow passing it on unchanged.
+fetch-cab:
+    mkdir -p vendor/ih_r190
+    curl -fL -o vendor/ih_r190/r190_snowplow.glb "https://3dwarehouse.sketchup.com/warehouse/v1.0/entities/5eb786cd45b1ca84bee0687d7024d6e9/binaries/glb?download=true"

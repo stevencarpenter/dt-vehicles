@@ -16,6 +16,7 @@ Figures, with their basis:
 
 import geom as g
 import parts as P
+import voices as V
 from geom import add, box, cylinder, lathe, rail, side_prism
 
 MOD_ID = "dtv_dump_truck"
@@ -40,9 +41,12 @@ HINGE = (0.0, 1.20, -4.05)  # the body's tip hinge, on the frame's rear end
 GATE_PIVOT = (0.0, 2.74, -4.12)  # the tailgate's arms turn here, on the body's top rails
 CHAIN_EYE = (1.22, 2.80, -3.35)  # on the +x arm; the -x side is mirrored
 CHAIN_ANCHOR = (0.50, 1.02, -3.40)  # on the chassis frame rail
-HOIST_BASE = (0.0, 1.15, 0.78)
-HOIST_TOP = (0.0, 2.40, 0.68)
-HOIST_BARREL = 1.10
+# The hoist's pins. The top pin stands on a bracket 0.35 m ahead of the headboard, low enough that
+# the ram stays clear of the body's front edge through the whole tip (checked at every degree to
+# 50 with about 0.12 m to spare), as a front-mount hoist's doghouse bracket does.
+HOIST_BASE = (0.0, 1.15, 0.80)
+HOIST_TOP = (0.0, 1.90, 0.92)
+HOIST_BARREL = 0.72  # each stage's length: the closed ram is 0.76 m, fully drawn out 4.9 m
 
 PAINT = "#a3121a"  # the cab and hood, drawn by the paint slot in [model] color
 BED = "#c7c9c8"
@@ -376,23 +380,43 @@ def _bed(m):
         )
 
 
+HOIST_STAGES = 7
+
+
 def _hoist(m):
-    # The body hoist, a front-mount cylinder between a frame crossmember and the headboard.
+    # The body hoist, a front-mount telescopic ram between a frame crossmember and the headboard:
+    # five nested stages, the largest at the base. The rig's [[telescope]] row spreads them along
+    # the line between the two pins as the body tips; at rest they are spread the same way.
     global HOIST_ROW
-    HOIST_ROW = P.cylinder_parts(
-        m,
-        "hoist",
-        HOIST_BASE,
-        HOIST_TOP,
-        "body",
-        "bed",
-        bore=0.24,
-        rod=0.16,
-        barrel_len=HOIST_BARREL,
-        colour="#2b2d30",
-    )
+    d = g.sub(HOIST_TOP, HOIST_BASE)
+    span = g.length(d)
+    u = g.norm(d)
+    turn = g.look_matrix(d)
+    step = (span - HOIST_BARREL) / (HOIST_STAGES - 1)
+    names = []
+    for i in range(HOIST_STAGES):
+        name = f"hoist_stage{i}"
+        at = g.add(HOIST_BASE, g.mul(u, i * step))
+        stage = m.part(name, at, "body", rot=turn)
+        r = 0.12 - i * 0.011
+        colour = "#2b2d30" if i == 0 else P.HYD_ROD
+        stage.add(cylinder(at, g.add(at, g.mul(u, HOIST_BARREL)), r, 18), colour, "steel")
+        stage.add(
+            cylinder(
+                g.add(at, g.mul(u, HOIST_BARREL - 0.04)),
+                g.add(at, g.mul(u, HOIST_BARREL)),
+                r + 0.012,
+                18,
+            ),
+            "#2b2d30",
+            "steel",
+        )
+        names.append(name)
+    HOIST_ROW = {"parts": names, "from": 2, "to": 3, "stage_len": HOIST_BARREL}
     m["body"].add(box((0.16, 0.06, 0.10), (0.0, HOIST_BASE[1] - 0.05, HOIST_BASE[2])), FRAME)
-    m["bed"].add(box((0.14, 0.08, 0.06), (0.0, HOIST_TOP[1], HOIST_TOP[2] - 0.08)), FRAME)
+    # The doghouse bracket from the headboard out to the top pin.
+    reach = HOIST_TOP[2] - BED_Z1
+    m["bed"].add(box((0.16, 0.10, reach / 2), (0.0, HOIST_TOP[1], BED_Z1 + reach / 2)), FRAME)
 
 
 HOIST_ROW = None
@@ -626,11 +650,19 @@ def item():
             {"body": "chassis", "side": "front", "at": [-0.62, 0.55, 4.55], "drawn": False},
             {"body": "chassis", "side": "rear", "at": [0.0, 0.85, -4.32], "drawn": False},
         ],
+        **V.wheeled("truck", horn_take="horn_1", horn_pitch=1.0),
+        "bed_voice": [V.bed("box")],
+        "jolt_voice": [V.jolt(["chassis"])],
         "model": {
             "file": MESH,
             "rig": RIG,
             "color": [0.64, 0.07, 0.10],
-            "frames": [{"body": "chassis", "at": [0.0, 0.0, 0.0]}, {"tailgate": "gate"}],
+            "frames": [
+                {"body": "chassis", "at": [0.0, 0.0, 0.0]},
+                {"tailgate": "gate"},
+                {"body": "chassis", "at": list(HOIST_BASE)},
+                {"body": "bed", "at": list(HOIST_TOP)},
+            ],
         },
         "lamp": [
             {"part": "body", "at": [0.86, 1.30, 4.27], "aim": [0.0, -0.05, 1.0]},
@@ -679,6 +711,6 @@ def rig():
                 "angle": 1,
             },
         ],
-        "cylinder": [HOIST_ROW],
+        "telescope": [HOIST_ROW],
         "posed": [{"part": "tailgate", "frame": 1}],
     }

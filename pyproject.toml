@@ -27,7 +27,7 @@ ignore = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["geom", "pack", "parts", "tomlw", "undercarriage", "build",
-    "crawler_dozer", "dump_truck", "excavator", "grader", "scraper"]
+    "crawler_dozer", "dump_truck", "excavator", "grader", "scraper", "voices", "wrecker", "wrecker_layout"]
 
 [tool.ty.environment]
 python-version = "3.12"
@@ -36,8 +36,8 @@ extra-paths = ["tools/vehicles"]
 [tool.ty.src]
 exclude = ["tools/vehicles/out"]
 
-# render.py runs inside Blender, which supplies bpy and mathutils.
+# render.py and blender/*.py run inside Blender, which supplies bpy, bmesh and mathutils.
 [[tool.ty.overrides]]
-include = ["tools/vehicles/render.py"]
+include = ["tools/vehicles/render.py", "tools/vehicles/blender/*.py"]
 [tool.ty.overrides.rules]
 import-not-found = "ignore"
