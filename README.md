@@ -1,6 +1,6 @@
 # Dirt Town machine mods
 
-Seven construction machines for Dirt Town, built as native mods (mod format 2: TOML items, a packed
+Seven construction machines and an off-road wrecker for Dirt Town, built as native mods (mod format 2: TOML items, a packed
 `.mesh` model and a rig file each). A Python generator in `tools/vehicles/` writes every file in
 `mods/`. Edit the generator, not the generated files.
 
@@ -13,6 +13,9 @@ Seven construction machines for Dirt Town, built as native mods (mod format 2: T
 | `mods/dtv_excavator_mini` | Mini excavator, rubber tracks, backfill blade, zero tail swing | 5.5 t |
 | `mods/dtv_motor_grader` | Motor grader, articulated, drawbar, circle and side-shift moldboard | 12 ft moldboard |
 | `mods/dtv_scraper` | Wheel tractor-scraper, bowl, apron and ejector | 15 m3 heaped |
+| `mods/dtv_heavy_wrecker` | Off-road wrecker on 54 in tyres: boom, front winch, pin hitch (modelled in Blender) | 6,555 kg |
+
+The wrecker's cab and hood are cut from "1952 International R190 Snowplow" by Coyote56 on 3D Warehouse, used under the 3D Warehouse General Model License. Its fenders, chassis, wheels, plow, dump body and badge are removed. `just fetch-cab` downloads the source model into the git-ignored `vendor/` folder before a build.
 
 ## Sounds
 

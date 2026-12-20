@@ -136,6 +136,49 @@ ENGINES = {
     },
 }
 
+# The game's flatbed truck's petrol V8 whole (examples/flatbed_truck/flatbed_truck.toml), for a
+# big-block petrol truck.
+ENGINES["v8"] = {
+    "gain": 0.295,
+    "cab_fan": 0.0,
+    "load_lift": 0.0,
+    "cylinders": 8,
+    "strokes": 4,
+    "ignition": "spark",
+    "idle_charge": 0.25,
+    "firing_order": [1, 8, 4, 3, 6, 5, 7, 2],
+    "runners_m": [0.50, 0.70, 0.45, 0.65, 0.40, 0.60, 0.50, 0.70],
+    "runner_loss_db": 10.0,
+    "pipe_m": 2.2,
+    "muffler_m": 0.6,
+    "muffler_area": 6.0,
+    "stack_m": 1.2,
+    "packing_hz": 1100,
+    "outlet_hz": 2000,
+    "knock": 0.35,
+    "block_modes_hz": [480, 860, 1350, 2050, 3100],
+    "valves": 0.8,
+    "turbo": 0.0,
+    "fan": 0.8,
+    "intake": 1.0,
+    "intake_hz": 95,
+    "wander": 0.02,
+    "samples": [
+        {"file": "engine_truck_1.wav", "rpm": 833},
+        {"file": "engine_truck_2.wav", "rpm": 992, "at_rpm": 878},
+        {"file": "engine_truck_3.wav", "rpm": 1275, "at_rpm": 1198},
+        {"file": "engine_truck_4.wav", "rpm": 1673, "at_rpm": 1648},
+        {"file": "engine_truck_5.wav", "rpm": 1986, "at_rpm": 2002},
+        {"file": "engine_truck_6.wav", "rpm": 2204, "at_rpm": 2249},
+        {"file": "engine_truck_7.wav", "rpm": 2372, "at_rpm": 2439},
+        {"file": "engine_truck_8.wav", "rpm": 2868, "at_rpm": 3000},
+    ],
+    "sample_gain": 0.53,
+    "sample_load_db": 8.0,
+    "sample_model": 1.33,
+    "start": {"file": "truck_start.wav", "gain": 0.74, "fade_s": 0.5},
+}
+
 KLONKS = {
     "dozer": [
         "dozer_klonk_1.wav",
