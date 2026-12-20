@@ -18,6 +18,7 @@ generic, not one maker's machine):
 import geom as g
 import parts as P
 import undercarriage as U
+import voices as V
 from geom import block, box, cylinder, lathe, plate, side_prism
 
 YELLOW = "#e0a812"
@@ -27,7 +28,7 @@ EDGE = "#3a3b3e"
 
 
 class Dozer:
-    VERSION = 1
+    VERSION = 2
 
     # Spec values, set from the keyword arguments of each instance below.
     MOD_ID: str
@@ -932,6 +933,12 @@ class Dozer:
                     "drawn": False,
                 },
             ],
+            **V.crawler(
+                "dozer",
+                bangs=["blade", "ripper"] if self.ripper else ["blade"],
+                gain_scale=1.0 if self.power > 150000 else 0.8,
+                horn_pitch=0.954 if self.power > 150000 else 1.05,
+            ),
             "model": {"file": self.MESH, "rig": self.RIG, "color": self.paint},
             "lamp": lamps,
             "exhaust": {

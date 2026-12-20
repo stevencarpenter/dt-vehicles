@@ -17,13 +17,14 @@ import math
 
 import geom as g
 import parts as P
+import voices as V
 from geom import block, box, cylinder, lathe, plate, side_prism
 
 MOD_ID = "dtv_scraper"
 ITEM_ID = "dtv_scraper"
 NAME = "Wheel tractor-scraper"
 MOD_NAME = "Wheel tractor-scraper (621 class, 15 m3)"
-VERSION = 1
+VERSION = 2
 MESH = ITEM_ID + ".mesh"
 RIG = ITEM_ID + "_rig.toml"
 
@@ -462,10 +463,11 @@ def item():
                 ],
             },
             {
-                "#": "The bowl: its cutting edge cuts, its floor and sides hold the load.",
+                "#": "The bowl: its cutting edge cuts, its floor and sides hold the load. It wears paint, not tool dirt.",
                 "name": "bowl",
                 "origin": list(TRUNNION),
                 "part": "bowl",
+                "tool_coat": False,
                 "mass": 7000,
                 "cut": {
                     "sharpness": 0.02,
@@ -773,6 +775,18 @@ def item():
                 "at": [0.0, 1.30, round(REAR_Z - 1.27, 3)],
                 "drawn": False,
             },
+        ],
+        **V.wheeled("hauler", horn_take="horn_1", horn_pitch=0.92),
+        "ram_voice": [V.ram_voice("bowl_ram")],
+        "klonk": [
+            {
+                "name": "klonk",
+                "files": V.KLONKS["dozer"],
+                "gain": 1.5,
+                "pitch": 0.2,
+                "spread": 0.35,
+                "bangs": ["bowl"],
+            }
         ],
         "model": {"file": MESH, "rig": RIG, "color": [0.86, 0.60, 0.04]},
         "lamp": [

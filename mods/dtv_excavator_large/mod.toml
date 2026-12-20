@@ -4,7 +4,7 @@ format = 2
 id = "dtv_excavator_large"
 name = "Large crawler excavator (36 t)"
 author = "dt-vehicles"
-version = 1
+version = 2
 
 [[item]]
 id = "dtv_excavator_large"

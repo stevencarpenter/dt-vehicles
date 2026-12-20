@@ -4,7 +4,7 @@ format = 2
 id = "dtv_dump_truck"
 name = "Tandem dump truck"
 author = "dt-vehicles"
-version = 1
+version = 2
 
 [[item]]
 id = "dtv_tandem_dump"

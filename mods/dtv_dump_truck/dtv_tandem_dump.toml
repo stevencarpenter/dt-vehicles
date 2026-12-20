@@ -228,11 +228,85 @@ side = "rear"
 at = [0.0, 0.85, -4.32]
 drawn = false
 
+[[engine_voice]]
+name = "engine_voice"
+engine = "engine"
+gain = 0.2
+load_lift = 0.2
+cylinders = 6
+firing_order = [1, 5, 3, 6, 2, 4]
+pipe_m = 2.2
+muffler_m = 0.8
+stack_m = 1.4
+knock = 0.9
+turbo = 1.0
+samples = [{ file = "engine_truck_1.wav", rpm = 833 }, { file = "engine_truck_2.wav", rpm = 992, at_rpm = 878 }, { file = "engine_truck_3.wav", rpm = 1275, at_rpm = 1198 }, { file = "engine_truck_4.wav", rpm = 1673, at_rpm = 1648 }, { file = "engine_truck_5.wav", rpm = 1986, at_rpm = 2002 }]
+sample_gain = 0.53
+sample_load_db = 8.0
+sample_model = 1.0
+start = { file = "truck_start.wav", gain = 0.74, fade_s = 0.5 }
+
+[[pump_voice]]
+pump = "pump"
+whine = false
+relief = { file = "relief_valve_hiss.wav", gain = 1.0, pitch = 1.0 }
+
+[[drive_voice]]
+driveline_whine = 0.006
+driveline_hiss = 0.1
+driveline_hz = 1050
+driveline_speed = 8.0
+driveline_hiss_hz = 410
+brake_hiss = "dump_truck_hiss.wav"
+brake_hiss_gain = 0.3
+brake_hiss_from = 2.0
+brake_hiss_pitch = 0.2
+park_brake = "dump_truck_hiss.wav"
+park_brake_gain = 0.3
+ground_gravel = "tyres_gravel.wav"
+ground_gravel_gain = 0.6
+ground_speed = 3.0
+
+[[horn]]
+file = "horn_1.wav"
+release_s = 5.23
+pitch = 1.0
+
+[[bed_voice]]
+container = "box"
+bed_down = ["haul_truck_hard_klonk_2.wav", "haul_truck_hard_klonk_1.wav", "bed_klonk.wav"]
+bed_up = ["haul_truck_soft_klonk.wav"]
+bed_down_gain = 0.4
+bed_from = 0.1
+bed_up_gain = 0.56
+hydraulic_lower = "hydraulic_lower.wav"
+hydraulic_gain = 0.04
+plate_gain = 0.471
+plate_cover_m = 0.08
+land_full_kg_s = 150
+bed_sounds = { sand = "sand_bed", gravel = "rockmix_bed", moraine = "rockmix_bed", rusty_ore = "rockmix_bed", blue_ore_2 = "rockmix_bed", rusty_ore_2 = "rockmix_bed", quartz_gravel = "rockmix_bed" }
+klonk_pitch = 0.2
+bang_from = 0.2
+bang_hard = 1.5
+
+[[jolt_voice]]
+bodies = ["chassis"]
+jolt_klonks = ["hauler_klonk_1.wav", "hauler_klonk_3.wav", "hauler_klonk_4.wav", "hauler_klonk_5.wav", "hauler_klonk_2.wav"]
+jolt_gain = 1.5
+jolt_from = 0.236
+jolt_hard = 0.5
+crash_from = 1.2
+crash_hard = 2.0
+crash_gain = 0.8
+land_from = 0.4
+land_hard = 1.0
+land_rattle_s = 0.12
+
 [model]
 file = "dtv_tandem_dump.mesh"
 rig = "dtv_tandem_dump_rig.toml"
 color = [0.64, 0.07, 0.1]
-frames = [{ body = "chassis", at = [0.0, 0.0, 0.0] }, { tailgate = "gate" }]
+frames = [{ body = "chassis", at = [0.0, 0.0, 0.0] }, { tailgate = "gate" }, { body = "chassis", at = [0.0, 1.15, 0.78] }, { body = "bed", at = [0.0, 2.4, 0.68] }]
 
 [[lamp]]
 part = "body"

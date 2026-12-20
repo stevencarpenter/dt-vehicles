@@ -27,7 +27,7 @@ ignore = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["geom", "pack", "parts", "tomlw", "undercarriage", "build",
-    "crawler_dozer", "dump_truck", "excavator", "grader", "scraper"]
+    "crawler_dozer", "dump_truck", "excavator", "grader", "scraper", "voices"]
 
 [tool.ty.environment]
 python-version = "3.12"
