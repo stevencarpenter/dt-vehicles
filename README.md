@@ -27,6 +27,21 @@ and what is inference.
 
 `just uninstall` removes every `dtv_*` mod from the same folders.
 
+## Back up and restore saves
+
+Back up your saves before you change the game's Steam branch, for example to the staging beta. Steam Cloud uploads the saves of the new branch and replaces the cloud copies, so keep a local archive.
+
+1. Quit Dirt Town. Both recipes stop if the game is running.
+2. Run `just backup`. It writes one archive for each Steam profile folder to `~/Documents/dirt-town-backups/dirt-town-<profile>-<date>.tgz`. The archive holds `saves/`, the game's own `backup/` saves, `player/`, `settings.machine.toml`, `mods/` and `log/`.
+
+To restore:
+
+1. Quit Dirt Town.
+2. Run `just restore ~/Documents/dirt-town-backups/dirt-town-<profile>-<date>.tgz`. It renames the current profile folder to `<profile>.before-restore-<date>` and extracts the archive. It deletes nothing.
+3. If Steam reports a cloud conflict at the next start, choose the local files.
+
+`DT_BACKUPS` sets the archive folder. `DT_HOME` sets the game's data folder, which is `~/Library/Application Support/Dirt Town` by default.
+
 `just render <item_id>` draws a four-view review sheet with Blender into
 `tools/vehicles/out/<item_id>/sheet.png`.
 
