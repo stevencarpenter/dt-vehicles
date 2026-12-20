@@ -1,6 +1,6 @@
 """Build the machine mods: the packed model, its GLB, the item, rig and manifest files.
 
-    python3 tools/vehicles/build.py [names...]
+    uv run python tools/vehicles/build.py [names...]
 
 Each machine module gives MOD_ID, ITEM_ID, NAME, MESH and RIG, and the functions model(),
 item() and rig(). The mod folder goes to mods/<MOD_ID>/ (what the game reads), the GLB and a
@@ -47,14 +47,26 @@ def build_one(name, mod):
     rig = mod.rig()
     if rig:
         (folder / mod.RIG).write_text(tomlw.dumps(rig, header))
-    manifest = {"format": 2, "id": mod.MOD_ID, "name": getattr(mod, "MOD_NAME", mod.NAME), "author": AUTHOR,
-                "version": getattr(mod, "VERSION", VERSION), "item": [{"id": mod.ITEM_ID, "file": f"{mod.ITEM_ID}.toml"}]}
+    manifest = {
+        "format": 2,
+        "id": mod.MOD_ID,
+        "name": getattr(mod, "MOD_NAME", mod.NAME),
+        "author": AUTHOR,
+        "version": getattr(mod, "VERSION", VERSION),
+        "item": [{"id": mod.ITEM_ID, "file": f"{mod.ITEM_ID}.toml"}],
+    }
     (folder / "mod.toml").write_text(tomlw.dumps(manifest, header))
     lo, hi = m.bounds()
     dims = [hi[i] - lo[i] for i in range(3)]
-    (out / "parts.txt").write_text("\n".join(f"{p.name} parent={p.parent} pivot={p.pivot} tris={p.tri_count()}" for p in m.ordered()))
-    print(f"{name}: {len(m.parts)} parts, {tris} triangles, {size / 1e6:.2f} MB; size {dims[0]:.2f} wide, {dims[1]:.2f} high, "
-          f"{dims[2]:.2f} long -> {folder.relative_to(ROOT)}")
+    (out / "parts.txt").write_text(
+        "\n".join(
+            f"{p.name} parent={p.parent} pivot={p.pivot} tris={p.tri_count()}" for p in m.ordered()
+        )
+    )
+    print(
+        f"{name}: {len(m.parts)} parts, {tris} triangles, {size / 1e6:.2f} MB; size {dims[0]:.2f} wide, {dims[1]:.2f} high, "
+        f"{dims[2]:.2f} long -> {folder.relative_to(ROOT)}"
+    )
     for p in problems[:10]:
         print("  warning:", p)
     return mod

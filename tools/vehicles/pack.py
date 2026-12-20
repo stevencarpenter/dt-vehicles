@@ -16,13 +16,22 @@ developer's example zip) can pack it as well.
 """
 
 import json
-import math
 import struct
 
-from geom import SLOTS, apply, hexrgb, sub, transpose, quat_of
+from geom import apply, hexrgb, quat_of, sub, transpose
 
-SLOT_NUMBER = {"paint": 0, "trim": 1, "rubber": 2, "steel": 3, "dark": 4, "glass": 5, "lamp": 6,
-               "beacon": 7, "baked": 10, "mirror": 11}
+SLOT_NUMBER = {
+    "paint": 0,
+    "trim": 1,
+    "rubber": 2,
+    "steel": 3,
+    "dark": 4,
+    "glass": 5,
+    "lamp": 6,
+    "beacon": 7,
+    "baked": 10,
+    "mirror": 11,
+}
 HEAD = struct.Struct("<4sIIIII")
 PART = struct.Struct("<32si7f")
 RANGE = struct.Struct("<5I")
@@ -35,7 +44,9 @@ def _prims(model):
     for p in model.ordered():
         inv = transpose(p.rot) if p.rot else None
         prims = []
-        for (slot, area), meshes in sorted(p.prims.items(), key=lambda kv: (SLOT_NUMBER[kv[0][0]], kv[0][1] or "")):
+        for (slot, area), meshes in sorted(
+            p.prims.items(), key=lambda kv: (SLOT_NUMBER[kv[0][0]], kv[0][1] or "")
+        ):
             weld, pos, nrm, col, idx = {}, [], [], [], []
             for mesh, colour in meshes:
                 rgb = hexrgb(colour)
@@ -45,8 +56,15 @@ def _prims(model):
                         n = t[3 + k]
                         if inv:
                             q, n = apply(inv, q), apply(inv, n)
-                        key = (round(q[0], 5), round(q[1], 5), round(q[2], 5),
-                               round(n[0], 3), round(n[1], 3), round(n[2], 3), rgb)
+                        key = (
+                            round(q[0], 5),
+                            round(q[1], 5),
+                            round(q[2], 5),
+                            round(n[0], 3),
+                            round(n[1], 3),
+                            round(n[2], 3),
+                            rgb,
+                        )
                         if key not in weld:
                             weld[key] = len(pos)
                             pos.append(q)
@@ -67,11 +85,11 @@ def write_mesh(model, path):
         t, r = model.local(p.name)
         parent = names.index(p.parent) if p.parent else -1
         parts += PART.pack(p.name.encode().ljust(32, b"\0"), parent, *t, *quat_of(r))
-        for slot, area, pos, nrm, col, idx in prims:
+        for slot, _area, pos, nrm, col, idx in prims:
             ranges.append((pi, SLOT_NUMBER[slot], nidx, len(idx), nverts))
-            for q, n, c in zip(pos, nrm, col):
+            for q, n, c in zip(pos, nrm, col, strict=True):
                 vbuf += VERT.pack(*q, *n, *c, 255)
-            ibuf += struct.pack("<%dI" % len(idx), *idx)
+            ibuf += struct.pack(f"<{len(idx)}I", *idx)
             nverts += len(pos)
             nidx += len(idx)
     out = bytearray(HEAD.pack(b"DIGM", 2, len(names), len(ranges), nverts, nidx))
@@ -85,21 +103,31 @@ def write_mesh(model, path):
 
 
 def read_mesh(path):
-    d = open(path, "rb").read()
+    with open(path, "rb") as f:
+        d = f.read()
     magic, ver, nparts, nranges, nverts, nidx = HEAD.unpack_from(d, 0)
     assert magic == b"DIGM", f"{path}: not a packed mesh"
     o = HEAD.size
     parts = []
     for _ in range(nparts):
         name, parent, *f = PART.unpack_from(d, o)
-        parts.append({"name": name.split(b"\0")[0].decode(), "parent": parent, "t": f[:3], "q": f[3:]})
+        parts.append(
+            {"name": name.split(b"\0")[0].decode(), "parent": parent, "t": f[:3], "q": f[3:]}
+        )
         o += PART.size
     ranges = [RANGE.unpack_from(d, o + RANGE.size * i) for i in range(nranges)]
     o += RANGE.size * nranges
     verts = [VERT.unpack_from(d, o + VERT.size * i) for i in range(nverts)]
     o += VERT.size * nverts
-    idx = struct.unpack_from("<%dI" % nidx, d, o)
-    return {"version": ver, "parts": parts, "ranges": ranges, "verts": verts, "idx": idx, "size": len(d)}
+    idx = struct.unpack_from(f"<{nidx}I", d, o)
+    return {
+        "version": ver,
+        "parts": parts,
+        "ranges": ranges,
+        "verts": verts,
+        "idx": idx,
+        "size": len(d),
+    }
 
 
 def _linear(c):
@@ -115,12 +143,22 @@ def write_glb(model, path):
     def view(data, target):
         while len(blob) % 4:
             blob.append(0)
-        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), "target": target})
+        views.append(
+            {"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), "target": target}
+        )
         blob.extend(data)
         return len(views) - 1
 
     def accessor(data, ctype, count, kind, target, **extra):
-        accessors.append({"bufferView": view(data, target), "componentType": ctype, "count": count, "type": kind, **extra})
+        accessors.append(
+            {
+                "bufferView": view(data, target),
+                "componentType": ctype,
+                "count": count,
+                "type": kind,
+                **extra,
+            }
+        )
         return len(accessors) - 1
 
     for p, prims in _prims(model):
@@ -139,14 +177,40 @@ def write_glb(model, path):
                     materials[mname] = len(materials)
                 lo = [min(v[i] for v in pos) for i in range(3)]
                 hi = [max(v[i] for v in pos) for i in range(3)]
-                pa = accessor(struct.pack("<%df" % (3 * len(pos)), *[c for v in pos for c in v]), 5126, len(pos), "VEC3", 34962,
-                              min=lo, max=hi)
-                na = accessor(struct.pack("<%df" % (3 * len(nrm)), *[c for v in nrm for c in v]), 5126, len(nrm), "VEC3", 34962)
-                ca = accessor(struct.pack("<%df" % (4 * len(col)), *[x for c in col for x in (*(_linear(v) for v in c), 1.0)]),
-                              5126, len(col), "VEC4", 34962)
-                ia = accessor(struct.pack("<%dI" % len(idx), *idx), 5125, len(idx), "SCALAR", 34963)
-                gprims.append({"attributes": {"POSITION": pa, "NORMAL": na, "COLOR_0": ca}, "indices": ia,
-                               "material": materials[mname]})
+                pa = accessor(
+                    struct.pack(f"<{3 * len(pos)}f", *[c for v in pos for c in v]),
+                    5126,
+                    len(pos),
+                    "VEC3",
+                    34962,
+                    min=lo,
+                    max=hi,
+                )
+                na = accessor(
+                    struct.pack(f"<{3 * len(nrm)}f", *[c for v in nrm for c in v]),
+                    5126,
+                    len(nrm),
+                    "VEC3",
+                    34962,
+                )
+                ca = accessor(
+                    struct.pack(
+                        f"<{4 * len(col)}f",
+                        *[x for c in col for x in (*(_linear(v) for v in c), 1.0)],
+                    ),
+                    5126,
+                    len(col),
+                    "VEC4",
+                    34962,
+                )
+                ia = accessor(struct.pack(f"<{len(idx)}I", *idx), 5125, len(idx), "SCALAR", 34963)
+                gprims.append(
+                    {
+                        "attributes": {"POSITION": pa, "NORMAL": na, "COLOR_0": ca},
+                        "indices": ia,
+                        "material": materials[mname],
+                    }
+                )
             meshes.append({"name": p.name, "primitives": gprims})
             node["mesh"] = len(meshes) - 1
         nodes.append(node)
@@ -155,17 +219,37 @@ def write_glb(model, path):
             nodes[names.index(p.parent)].setdefault("children", []).append(i)
     while len(blob) % 4:
         blob.append(0)
-    gltf = {"asset": {"version": "2.0", "generator": "dt-vehicles"}, "scene": 0,
-            "scenes": [{"nodes": [i for i, p in enumerate(model.ordered()) if not p.parent]}],
-            "nodes": nodes, "meshes": meshes,
-            "materials": [{"name": n, "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0,
-                                                                "roughnessFactor": 0.7}} for n in materials],
-            "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(blob)}]}
+    gltf = {
+        "asset": {"version": "2.0", "generator": "dt-vehicles"},
+        "scene": 0,
+        "scenes": [{"nodes": [i for i, p in enumerate(model.ordered()) if not p.parent]}],
+        "nodes": nodes,
+        "meshes": meshes,
+        "materials": [
+            {
+                "name": n,
+                "pbrMetallicRoughness": {
+                    "baseColorFactor": [1, 1, 1, 1],
+                    "metallicFactor": 0.0,
+                    "roughnessFactor": 0.7,
+                },
+            }
+            for n in materials
+        ],
+        "accessors": accessors,
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(blob)}],
+    }
     js = json.dumps(gltf, separators=(",", ":")).encode()
     while len(js) % 4:
         js += b" "
     out = struct.pack("<III", 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(blob))
-    out += struct.pack("<I4s", len(js), b"JSON") + js + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob)
+    out += (
+        struct.pack("<I4s", len(js), b"JSON")
+        + js
+        + struct.pack("<I4s", len(blob), b"BIN\0")
+        + bytes(blob)
+    )
     with open(path, "wb") as f:
         f.write(out)
     return len(out)
@@ -188,7 +272,11 @@ def check_closed_outward(model):
                     continue
                 vol = 0.0
                 for a, b, c, *_ in mesh.tris:
-                    vol += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])
+                    vol += (
+                        a[0] * (b[1] * c[2] - b[2] * c[1])
+                        - a[1] * (b[0] * c[2] - b[2] * c[0])
+                        + a[2] * (b[0] * c[1] - b[1] * c[0])
+                    )
                 if vol < -1e-9:
                     bad.append(f"{p.name}/{slot}: a piece has negative volume {vol / 6:.4f} m3")
     return bad

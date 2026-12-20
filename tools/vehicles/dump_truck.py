@@ -14,11 +14,9 @@ Figures, with their basis:
 - Body 4.65 m long inside, 2.30 m wide, 1.30 m sides: 13.9 m3 struck (18 yd3).
 """
 
-import math
-
 import geom as g
 import parts as P
-from geom import box, cylinder, side_prism, rail, lathe, add
+from geom import add, box, cylinder, lathe, rail, side_prism
 
 MOD_ID = "dtv_dump_truck"
 ITEM_ID = "dtv_tandem_dump"
@@ -72,7 +70,14 @@ def _chassis(p):
     # Frame rails, a C channel each side, with crossmembers.
     for s in (-1, 1):
         x = s * RAIL_X
-        p.add(box((0.05, 0.15, (FRAME_Z1 - FRAME_Z0) / 2), (x, (RAIL_Y0 + RAIL_Y1) / 2, (FRAME_Z1 + FRAME_Z0) / 2), chamfer=0.01), FRAME)
+        p.add(
+            box(
+                (0.05, 0.15, (FRAME_Z1 - FRAME_Z0) / 2),
+                (x, (RAIL_Y0 + RAIL_Y1) / 2, (FRAME_Z1 + FRAME_Z0) / 2),
+                chamfer=0.01,
+            ),
+            FRAME,
+        )
     for z in (4.0, 2.4, 0.9, -0.6, -1.0, -2.3, -3.5, -4.05):
         p.add(box((RAIL_X - 0.05, 0.10, 0.06), (0.0, 0.95, z)), FRAME)
     # Front bumper, tow hooks and the steel bumper's face.
@@ -86,7 +91,11 @@ def _chassis(p):
         p.add(box((0.08, 0.20, 0.18), (s * RAIL_X, 0.70, TANDEM_Z)), DARK)
     # Fuel tank (left), battery box and step (right), air tanks under the frame.
     p.add(lathe([(0.32, 0.0), (0.32, 1.10)], (0.82, 0.82, 0.62), "z", 28), "#c9ced3", "steel")
-    p.add(lathe([(0.30, -0.01), (0.30, 1.12)], (0.82, 0.82, 0.62), "z", 28, cap=False), "#c9ced3", "steel")
+    p.add(
+        lathe([(0.30, -0.01), (0.30, 1.12)], (0.82, 0.82, 0.62), "z", 28, cap=False),
+        "#c9ced3",
+        "steel",
+    )
     for zz in (0.85, 1.55):
         p.add(box((0.33, 0.03, 0.03), (0.82, 0.82, zz)).moved((0, 0, 0)), FRAME)
     p.add(box((0.28, 0.27, 0.42), (-0.80, 0.82, 1.20), chamfer=0.02), "#2a2c2f")
@@ -113,17 +122,46 @@ def _chassis(p):
     # Rear fenders over the tandem (quarter fenders) and the tandem's walking beam pivots.
     for s in (-1, 1):
         for z in (MID_Z, REAR_Z):
-            p.add(g.plate([(z + 0.62, 1.05), (z + 0.45, 1.16), (z + 0.15, 1.20)], s * 0.62 if s > 0 else -1.24, 1.24 if s > 0 else -0.62, 0.006), "#1d1e20")
+            p.add(
+                g.plate(
+                    [(z + 0.62, 1.05), (z + 0.45, 1.16), (z + 0.15, 1.20)],
+                    s * 0.62 if s > 0 else -1.24,
+                    1.24 if s > 0 else -0.62,
+                    0.006,
+                ),
+                "#1d1e20",
+            )
 
 
 def _cab(m, p):
     # Hood: a tilting fibreglass hood narrowing to the grille, the fenders wrapping the steer tyres.
-    hood = [(CAB_Z1, 1.35), (CAB_Z1, 1.98), (3.10, 1.97), (4.12, 1.86), (4.30, 1.78), (4.33, 1.02), (4.10, 0.98), (2.35, 1.02)]
+    hood = [
+        (CAB_Z1, 1.35),
+        (CAB_Z1, 1.98),
+        (3.10, 1.97),
+        (4.12, 1.86),
+        (4.30, 1.78),
+        (4.33, 1.02),
+        (4.10, 0.98),
+        (2.35, 1.02),
+    ]
     p.add(side_prism(hood, -0.56, 0.56), PAINT, "paint")
     for s in (-1, 1):
         x0, x1 = (0.56, 1.24) if s > 0 else (-1.24, -0.56)
-        fender = [(CAB_Z1, 1.08), (CAB_Z1, 1.40), (2.70, 1.42), (3.20, 1.38), (3.80, 1.30), (4.20, 1.12), (4.25, 1.00), (3.82, 1.02),
-                  (3.60, 1.17), (3.20, 1.22), (2.80, 1.17), (2.60, 1.08)]
+        fender = [
+            (CAB_Z1, 1.08),
+            (CAB_Z1, 1.40),
+            (2.70, 1.42),
+            (3.20, 1.38),
+            (3.80, 1.30),
+            (4.20, 1.12),
+            (4.25, 1.00),
+            (3.82, 1.02),
+            (3.60, 1.17),
+            (3.20, 1.22),
+            (2.80, 1.17),
+            (2.60, 1.08),
+        ]
         p.add(side_prism(fender, x0, x1), PAINT, "paint")
         # The hood's side air intake grille and the hood's flank between hood and fender.
         p.add(box((0.01, 0.16, 0.40), (s * 0.565, 1.62, 2.95), chamfer=0.004), "#202224")
@@ -135,11 +173,29 @@ def _cab(m, p):
         p.add(box((0.46, 0.012, 0.012), (0.0, 1.10 + i * 0.09, 4.355)), "#151617")
     p.add(box((0.13, 0.03, 0.01), (0.0, 1.76, 4.345)), "#d6d6d6")
     # Cab: a day cab with a raked windshield.
-    side = [(CAB_Z0, 1.32), (CAB_Z0, 3.10), (1.95, 3.10), (2.18, 2.30), (CAB_Z1, 2.20), (CAB_Z1, 1.32)]
+    side = [
+        (CAB_Z0, 1.32),
+        (CAB_Z0, 3.10),
+        (1.95, 3.10),
+        (2.18, 2.30),
+        (CAB_Z1, 2.20),
+        (CAB_Z1, 1.32),
+    ]
     p.add(side_prism(side, -1.06, 1.06), PAINT, "paint")
     # Windshield, side and back windows (opaque dark glass), the door seams, sun visor and markers.
-    p.add(g.flat_poly([(-0.98, 2.32, 2.185), (0.98, 2.32, 2.185), (0.98, 3.0, 1.985), (-0.98, 3.0, 1.985)]).moved((0, 0, 0.004)), P.GLASS)
-    p.add(g.flat_poly([(-0.02, 2.31, 2.19), (0.02, 2.31, 2.19), (0.02, 3.01, 1.99), (-0.02, 3.01, 1.99)]).moved((0, 0, 0.007)), PAINT, "paint")
+    p.add(
+        g.flat_poly(
+            [(-0.98, 2.32, 2.185), (0.98, 2.32, 2.185), (0.98, 3.0, 1.985), (-0.98, 3.0, 1.985)]
+        ).moved((0, 0, 0.004)),
+        P.GLASS,
+    )
+    p.add(
+        g.flat_poly(
+            [(-0.02, 2.31, 2.19), (0.02, 2.31, 2.19), (0.02, 3.01, 1.99), (-0.02, 3.01, 1.99)]
+        ).moved((0, 0, 0.007)),
+        PAINT,
+        "paint",
+    )
     for s in (-1, 1):
         x = s * 1.063
         win = [(x, 2.32, 1.28), (x, 3.0, 1.28), (x, 3.0, 1.90), (x, 2.32, 2.08)]
@@ -149,15 +205,28 @@ def _cab(m, p):
         p.add(box((0.006, 0.80, 0.006), (s * 1.064, 1.85, 1.22)), "#5a0a0e")
         p.add(box((0.012, 0.02, 0.14), (s * 1.07, 2.05, 1.95)), "#bcbcbc")  # door handle
         P.mirror(p, (s * 1.06, 2.55, 2.05), (s * 1.42, 2.55, 2.10), facing=(0, 0, -1))
-        P.mirror(p, (s * 1.06, 2.0, 2.15), (s * 1.30, 2.05, 2.30), half=(0.02, 0.07, 0.07), facing=(0, 0, -1))
+        P.mirror(
+            p,
+            (s * 1.06, 2.0, 2.15),
+            (s * 1.30, 2.05, 2.30),
+            half=(0.02, 0.07, 0.07),
+            facing=(0, 0, -1),
+        )
         P.handrail(p, [(s * 1.08, 1.55, 1.10), (s * 1.10, 2.35, 1.10)], colour="#c7cbd0")
         # Steps under the door.
         for k, y in enumerate((0.70, 1.05)):
             p.add(box((0.16, 0.015, 0.22), (s * (1.02 - 0.08 * k), y, 1.70)), "#c9ced3", "steel")
-    p.add(g.flat_poly([(0.95, 2.35, 0.948), (-0.95, 2.35, 0.948), (-0.95, 2.95, 0.948), (0.95, 2.95, 0.948)]), P.GLASS)
+    p.add(
+        g.flat_poly(
+            [(0.95, 2.35, 0.948), (-0.95, 2.35, 0.948), (-0.95, 2.95, 0.948), (0.95, 2.95, 0.948)]
+        ),
+        P.GLASS,
+    )
     p.add(box((1.02, 0.04, 0.12), (0.0, 3.06, 2.06), rot=(-15, 0, 0)), "#111213")
     for i in range(5):
-        P.lamp_box(p, (-0.30 + i * 0.15, 3.12, 1.92), (0.04, 0.02, 0.025), lens=P.AMBER, aim=(0, 0, 1))
+        P.lamp_box(
+            p, (-0.30 + i * 0.15, 3.12, 1.92), (0.04, 0.02, 0.025), lens=P.AMBER, aim=(0, 0, 1)
+        )
     # The wipers turn about their own origin; each has an _axis mark along the turn's axis.
     for s, nm in ((1, "wiper_l"), (-1, "wiper_r")):
         piv = (s * 0.48 - 0.25, 2.34, 2.19)
@@ -176,7 +245,14 @@ def _axles(m):
         a.add(g.lathe([(0.22, -0.18), (0.22, 0.18)], (0.0, AXLE_Y, z), "x", 20), P.DARK_STEEL)
     for s, nm in ((-1, "beam_r"), (1, "beam_l")):
         b = m.part(nm, (s * 0.62, AXLE_Y + 0.03, TANDEM_Z), "body")
-        b.add(box((0.05, 0.09, (MID_Z - REAR_Z) / 2 + 0.20), (s * 0.62, AXLE_Y + 0.03, TANDEM_Z), chamfer=0.02), P.DARK_STEEL)
+        b.add(
+            box(
+                (0.05, 0.09, (MID_Z - REAR_Z) / 2 + 0.20),
+                (s * 0.62, AXLE_Y + 0.03, TANDEM_Z),
+                chamfer=0.02,
+            ),
+            P.DARK_STEEL,
+        )
 
 
 def _bed(m):
@@ -189,44 +265,132 @@ def _bed(m):
     # Sides: each a sheet with a top rail and vertical stakes.
     for s in (-1, 1):
         x = s * (BED_HW + 0.04)
-        bed.add(box((0.03, (BED_TOP - BED_FLOOR) / 2, hl), (x, (BED_TOP + BED_FLOOR) / 2, zc), chamfer=0.008), BED, "steel")
-        bed.add(box((0.06, 0.06, hl + 0.02), (s * (BED_HW + 0.06), BED_TOP - 0.03, zc), chamfer=0.01), BED, "steel")
+        bed.add(
+            box(
+                (0.03, (BED_TOP - BED_FLOOR) / 2, hl),
+                (x, (BED_TOP + BED_FLOOR) / 2, zc),
+                chamfer=0.008,
+            ),
+            BED,
+            "steel",
+        )
+        bed.add(
+            box((0.06, 0.06, hl + 0.02), (s * (BED_HW + 0.06), BED_TOP - 0.03, zc), chamfer=0.01),
+            BED,
+            "steel",
+        )
         for i in range(6):
             z = BED_Z0 + 0.35 + i * (BED_Z1 - BED_Z0 - 0.6) / 5
-            bed.add(box((0.035, (BED_TOP - BED_FLOOR - 0.1) / 2, 0.05), (s * (BED_HW + 0.09), (BED_TOP + BED_FLOOR) / 2 - 0.03, z), chamfer=0.01),
-                    BED, "steel")
+            bed.add(
+                box(
+                    (0.035, (BED_TOP - BED_FLOOR - 0.1) / 2, 0.05),
+                    (s * (BED_HW + 0.09), (BED_TOP + BED_FLOOR) / 2 - 0.03, z),
+                    chamfer=0.01,
+                ),
+                BED,
+                "steel",
+            )
         bed.add(box((0.05, 0.08, hl), (s * (BED_HW + 0.08), BED_FLOOR + 0.02, zc)), BED, "steel")
         # Corner posts at the rear and the tailgate's hinge ears.
-        bed.add(box((0.07, (BED_TOP - BED_FLOOR) / 2 + 0.03, 0.06), (s * (BED_HW + 0.07), (BED_TOP + BED_FLOOR) / 2, BED_Z0 + 0.02), chamfer=0.01), BED,
-                "steel")
-        bed.add(box((0.04, 0.10, 0.10), (s * (BED_HW + 0.10), GATE_PIVOT[1], GATE_PIVOT[2] + 0.04)), BED, "steel")
+        bed.add(
+            box(
+                (0.07, (BED_TOP - BED_FLOOR) / 2 + 0.03, 0.06),
+                (s * (BED_HW + 0.07), (BED_TOP + BED_FLOOR) / 2, BED_Z0 + 0.02),
+                chamfer=0.01,
+            ),
+            BED,
+            "steel",
+        )
+        bed.add(
+            box((0.04, 0.10, 0.10), (s * (BED_HW + 0.10), GATE_PIVOT[1], GATE_PIVOT[2] + 0.04)),
+            BED,
+            "steel",
+        )
     # Headboard and the cab protector (a short canopy over the hoist).
-    bed.add(box((BED_HW + 0.10, (BED_TOP - BED_FLOOR) / 2 + 0.06, 0.04), (0.0, (BED_TOP + BED_FLOOR) / 2 + 0.06, BED_Z1), chamfer=0.01), BED, "steel")
-    bed.add(side_prism([(BED_Z1, BED_TOP + 0.04), (BED_Z1, BED_TOP + 0.14), (BED_Z1 + 0.42, BED_TOP + 0.16), (BED_Z1 + 0.42, BED_TOP + 0.10)],
-                       -(BED_HW + 0.10), BED_HW + 0.10), BED, "steel")
+    bed.add(
+        box(
+            (BED_HW + 0.10, (BED_TOP - BED_FLOOR) / 2 + 0.06, 0.04),
+            (0.0, (BED_TOP + BED_FLOOR) / 2 + 0.06, BED_Z1),
+            chamfer=0.01,
+        ),
+        BED,
+        "steel",
+    )
+    bed.add(
+        side_prism(
+            [
+                (BED_Z1, BED_TOP + 0.04),
+                (BED_Z1, BED_TOP + 0.14),
+                (BED_Z1 + 0.42, BED_TOP + 0.16),
+                (BED_Z1 + 0.42, BED_TOP + 0.10),
+            ],
+            -(BED_HW + 0.10),
+            BED_HW + 0.10,
+        ),
+        BED,
+        "steel",
+    )
     for i in range(4):
-        bed.add(box((BED_HW + 0.06, 0.03, 0.025), (0.0, BED_FLOOR + 0.25 + i * 0.28, BED_Z1 + 0.05)), BED, "steel")
+        bed.add(
+            box((BED_HW + 0.06, 0.03, 0.025), (0.0, BED_FLOOR + 0.25 + i * 0.28, BED_Z1 + 0.05)),
+            BED,
+            "steel",
+        )
     # Hinge brackets at the rear and the body's rear tail lamps.
     for s in (-1, 1):
         bed.add(box((0.05, 0.10, 0.12), (s * 0.43, 1.18, HINGE[2])), FRAME)
     P.beacon(bed, (0.0, BED_TOP + 0.16, BED_Z1 + 0.30))
     # The tailgate: hung by two arms from the top rails, lifted off the lip by chains as the body tips.
     gate = m.part("tailgate", GATE_PIVOT, "bed")
-    gate.add(box((BED_HW + 0.09, (BED_TOP - 1.36) / 2, 0.03), (0.0, (BED_TOP + 1.36) / 2, BED_Z0 - 0.06), chamfer=0.008), BED, "steel")
+    gate.add(
+        box(
+            (BED_HW + 0.09, (BED_TOP - 1.36) / 2, 0.03),
+            (0.0, (BED_TOP + 1.36) / 2, BED_Z0 - 0.06),
+            chamfer=0.008,
+        ),
+        BED,
+        "steel",
+    )
     for i in range(3):
-        gate.add(box((BED_HW + 0.06, 0.035, 0.03), (0.0, 1.62 + i * 0.36, BED_Z0 - 0.11)), BED, "steel")
+        gate.add(
+            box((BED_HW + 0.06, 0.035, 0.03), (0.0, 1.62 + i * 0.36, BED_Z0 - 0.11)), BED, "steel"
+        )
     for s in (-1, 1):
-        gate.add(box((0.04, 0.05, (CHAIN_EYE[2] - GATE_PIVOT[2]) / 2 + 0.05),
-                     (s * (BED_HW + 0.13), GATE_PIVOT[1] + 0.03, (CHAIN_EYE[2] + GATE_PIVOT[2]) / 2)), FRAME)
-        gate.add(box((0.05, 0.05, 0.05), (s * (BED_HW + 0.13), GATE_PIVOT[1], GATE_PIVOT[2])), FRAME)
-        gate.add(box((0.04, (BED_TOP - 1.36) / 2, 0.035), (s * (BED_HW + 0.08), (BED_TOP + 1.36) / 2, BED_Z0 - 0.11)), BED, "steel")
+        gate.add(
+            box(
+                (0.04, 0.05, (CHAIN_EYE[2] - GATE_PIVOT[2]) / 2 + 0.05),
+                (s * (BED_HW + 0.13), GATE_PIVOT[1] + 0.03, (CHAIN_EYE[2] + GATE_PIVOT[2]) / 2),
+            ),
+            FRAME,
+        )
+        gate.add(
+            box((0.05, 0.05, 0.05), (s * (BED_HW + 0.13), GATE_PIVOT[1], GATE_PIVOT[2])), FRAME
+        )
+        gate.add(
+            box(
+                (0.04, (BED_TOP - 1.36) / 2, 0.035),
+                (s * (BED_HW + 0.08), (BED_TOP + 1.36) / 2, BED_Z0 - 0.11),
+            ),
+            BED,
+            "steel",
+        )
 
 
 def _hoist(m):
     # The body hoist, a front-mount cylinder between a frame crossmember and the headboard.
     global HOIST_ROW
-    HOIST_ROW = P.cylinder_parts(m, "hoist", HOIST_BASE, HOIST_TOP, "body", "bed", bore=0.24, rod=0.16,
-                                 barrel_len=HOIST_BARREL, colour="#2b2d30")
+    HOIST_ROW = P.cylinder_parts(
+        m,
+        "hoist",
+        HOIST_BASE,
+        HOIST_TOP,
+        "body",
+        "bed",
+        bore=0.24,
+        rod=0.16,
+        barrel_len=HOIST_BARREL,
+        colour="#2b2d30",
+    )
     m["body"].add(box((0.16, 0.06, 0.10), (0.0, HOIST_BASE[1] - 0.05, HOIST_BASE[2])), FRAME)
     m["bed"].add(box((0.14, 0.08, 0.06), (0.0, HOIST_TOP[1], HOIST_TOP[2] - 0.08)), FRAME)
 
@@ -240,77 +404,234 @@ def item():
     return {
         "name": NAME,
         "body": [
-            {"#": "The chassis and cab. Its centre of mass puts about 5.4 t of the empty 14.1 t on the steer axle.",
-             "name": "chassis", "part": "body", "mass": 10800, "center_of_mass": [0.0, 1.0, 0.30],
-             "inertia_box": [{"box": [0.5, 0.25, 4.2], "at": [0.0, 0.95, 0.10]}, {"box": [1.05, 0.85, 0.70], "at": [0.0, 2.2, 1.65]},
-                             {"box": [0.55, 0.45, 1.0], "at": [0.0, 1.45, 3.30]}],
-             "shape": [
-                 {"box": [0.48, 0.16, 4.22], "at": [0.0, 0.95, 0.075]},
-                 {"box": [1.06, 0.89, 0.70], "at": [0.0, 2.21, 1.65]},
-                 {"box": [0.56, 0.48, 0.98], "at": [0.0, 1.50, 3.33]},
-                 {"box": [1.24, 0.17, 0.11], "at": [0.0, 0.66, 4.42]},
-                 {"box": [0.33, 0.33, 0.55], "at": [0.82, 0.82, 1.17]},
-             ]},
-            {"#": "The dump body, on its tip hinge at the frame's rear: a steel hopper that bears on what it tips onto.",
-             "name": "bed", "origin": list(HINGE), "part": "bed", "mass": 3350, "bears": True, "grains": True,
-             "shape": [
-                 {"hopper": {"floor_half_width": BED_HW - 0.06, "rail_half_width": BED_HW, "floor_y": BED_FLOOR, "knee_y": BED_FLOOR + 0.10,
-                             "rail_y": BED_TOP, "front_z": BED_Z1, "chute_z": BED_Z0 + 0.40, "lip_z": BED_Z0, "lip_rise": 0.06,
-                             "front_lean_deg": 0.0, "thickness": 0.06}},
-                 {"box": [BED_HW + 0.12, 0.05, 0.22], "at": [0.0, BED_TOP + 0.11, BED_Z1 + 0.21]},
-             ]},
+            {
+                "#": "The chassis and cab. Its centre of mass puts about 5.4 t of the empty 14.1 t on the steer axle.",
+                "name": "chassis",
+                "part": "body",
+                "mass": 10800,
+                "center_of_mass": [0.0, 1.0, 0.30],
+                "inertia_box": [
+                    {"box": [0.5, 0.25, 4.2], "at": [0.0, 0.95, 0.10]},
+                    {"box": [1.05, 0.85, 0.70], "at": [0.0, 2.2, 1.65]},
+                    {"box": [0.55, 0.45, 1.0], "at": [0.0, 1.45, 3.30]},
+                ],
+                "shape": [
+                    {"box": [0.48, 0.16, 4.22], "at": [0.0, 0.95, 0.075]},
+                    {"box": [1.06, 0.89, 0.70], "at": [0.0, 2.21, 1.65]},
+                    {"box": [0.56, 0.48, 0.98], "at": [0.0, 1.50, 3.33]},
+                    {"box": [1.24, 0.17, 0.11], "at": [0.0, 0.66, 4.42]},
+                    {"box": [0.33, 0.33, 0.55], "at": [0.82, 0.82, 1.17]},
+                ],
+            },
+            {
+                "#": "The dump body, on its tip hinge at the frame's rear: a steel hopper that bears on what it tips onto.",
+                "name": "bed",
+                "origin": list(HINGE),
+                "part": "bed",
+                "mass": 3350,
+                "bears": True,
+                "grains": True,
+                "shape": [
+                    {
+                        "hopper": {
+                            "floor_half_width": BED_HW - 0.06,
+                            "rail_half_width": BED_HW,
+                            "floor_y": BED_FLOOR,
+                            "knee_y": BED_FLOOR + 0.10,
+                            "rail_y": BED_TOP,
+                            "front_z": BED_Z1,
+                            "chute_z": BED_Z0 + 0.40,
+                            "lip_z": BED_Z0,
+                            "lip_rise": 0.06,
+                            "front_lean_deg": 0.0,
+                            "thickness": 0.06,
+                        }
+                    },
+                    {
+                        "box": [BED_HW + 0.12, 0.05, 0.22],
+                        "at": [0.0, BED_TOP + 0.11, BED_Z1 + 0.21],
+                    },
+                ],
+            },
         ],
         "joint": [
-            {"name": "dump", "kind": "hinge", "parent": "chassis", "child": "bed", "at": list(HINGE), "axis": [-1.0, 0.0, 0.0],
-             "min_deg": 0, "max_deg": 50},
+            {
+                "name": "dump",
+                "kind": "hinge",
+                "parent": "chassis",
+                "child": "bed",
+                "at": list(HINGE),
+                "axis": [-1.0, 0.0, 0.0],
+                "min_deg": 0,
+                "max_deg": 50,
+            },
         ],
-        "seat": [{"name": "cab", "body": "chassis", "eye": [0.50, 2.62, 1.50], "spring": {"hz": 1.4, "damping": 0.45, "travel": 0.05},
-                  "fov_deg": 72, "chase_set": "drive", "chase_speed_full": 25, "chase_distance_scale": 1.35}],
-        "engine": [{"name": "engine", "seat": "cab", "start_s": 1.1, "idle_rpm": 650, "rated_rpm": 2100}],
+        "seat": [
+            {
+                "name": "cab",
+                "body": "chassis",
+                "eye": [0.50, 2.62, 1.50],
+                "spring": {"hz": 1.4, "damping": 0.45, "travel": 0.05},
+                "fov_deg": 72,
+                "chase_set": "drive",
+                "chase_speed_full": 25,
+                "chase_distance_scale": 1.35,
+            }
+        ],
+        "engine": [
+            {"name": "engine", "seat": "cab", "start_s": 1.1, "idle_rpm": 650, "rated_rpm": 2100}
+        ],
         "control": [
-            {"name": "throttle", "label": "Throttle", "kind": "axis", "ends": ["reverse", "forward"], "key": "W / S", "pad": "RT / LT"},
-            {"name": "steer", "label": "Steer", "kind": "axis", "ends": ["right", "left"], "key": "A / D", "pad": "-LS x"},
+            {
+                "name": "throttle",
+                "label": "Throttle",
+                "kind": "axis",
+                "ends": ["reverse", "forward"],
+                "key": "W / S",
+                "pad": "RT / LT",
+            },
+            {
+                "name": "steer",
+                "label": "Steer",
+                "kind": "axis",
+                "ends": ["right", "left"],
+                "key": "A / D",
+                "pad": "-LS x",
+            },
             {"name": "brake", "label": "Brake", "kind": "hold", "key": "Space", "pad": "A"},
             {"name": "park", "label": "Parking brake", "kind": "press", "key": "P", "pad": "Y"},
-            {"name": "dump_ctl", "label": "Dump body", "kind": "axis", "ends": ["lower", "raise"], "key": "R / F", "pad": "d-pad up / d-pad down"},
-            {"name": "hitch_ctl", "label": "Hitch", "kind": "press", "key": "H", "pad": "d-pad left"},
+            {
+                "name": "dump_ctl",
+                "label": "Dump body",
+                "kind": "axis",
+                "ends": ["lower", "raise"],
+                "key": "R / F",
+                "pad": "d-pad up / d-pad down",
+            },
+            {
+                "name": "hitch_ctl",
+                "label": "Hitch",
+                "kind": "press",
+                "key": "H",
+                "pad": "d-pad left",
+            },
         ],
         "pump": [{"name": "pump", "engine": "engine"}],
-        "ram": [{"#": "The hoist. About 17 s from down to full tip, as a body hoist on a PTO pump.",
-                 "name": "hoist", "joint": "dump", "pump": "pump", "ask": "dump_ctl.value", "rate_deg": 3.0, "relief": 1500000,
-                 "load": {"container": "box", "reach": round(load_reach, 3)}}],
-        "wheels": {"radius": TYRE_R, "width": 0.50, "mass": 160, "suspension_min": 0.0, "suspension_max": 0.10,
-                   "suspension_freq": 1.7, "suspension_damping": 0.55, "rim_radius": RIM_R, "friction": 1.0,
-                   "longitudinal_friction": 0.8, "lateral_friction": 0.8, "tyre_pressure": 760, "shear_gain": 2.0,
-                   "slide_shear": 0.8, "wear": 2, "color": [0.12, 0.12, 0.13], "rolling_resistance": 0.012, "compact_depth": 0.35},
+        "ram": [
+            {
+                "#": "The hoist. About 17 s from down to full tip, as a body hoist on a PTO pump.",
+                "name": "hoist",
+                "joint": "dump",
+                "pump": "pump",
+                "ask": "dump_ctl.value",
+                "rate_deg": 3.0,
+                "relief": 1500000,
+                "load": {"container": "box", "reach": round(load_reach, 3)},
+            }
+        ],
+        "wheels": {
+            "radius": TYRE_R,
+            "width": 0.50,
+            "mass": 160,
+            "suspension_min": 0.0,
+            "suspension_max": 0.10,
+            "suspension_freq": 1.7,
+            "suspension_damping": 0.55,
+            "rim_radius": RIM_R,
+            "friction": 1.0,
+            "longitudinal_friction": 0.8,
+            "lateral_friction": 0.8,
+            "tyre_pressure": 760,
+            "shear_gain": 2.0,
+            "slide_shear": 0.8,
+            "wear": 2,
+            "color": [0.12, 0.12, 0.13],
+            "rolling_resistance": 0.012,
+            "compact_depth": 0.35,
+        },
         "axle": [
             {"name": "front_axle", "body": "chassis", "z": FRONT_Z, "y": AXLE_Y, "track": TRACK},
             {"name": "mid_axle", "body": "chassis", "z": MID_Z, "y": AXLE_Y, "track": 1.84},
             {"name": "rear_axle", "body": "chassis", "z": REAR_Z, "y": AXLE_Y, "track": 1.84},
         ],
-        "bogie": [{"name": "tandem", "axles": ["mid_axle", "rear_axle"], "pitch_max_deg": 9, "rate": 0.8}],
-        "road_drive": [{"name": "drive", "engine": "engine", "axles": ["front_axle", "mid_axle", "rear_axle"],
-                        "throttle": "throttle.value", "brake": "brake.value", "park": "park.value", "steer": "steer.value",
-                        "steer_max_deg": 40, "steer_rate": 0.9, "brake_torque": 14000, "max_speed": 29.0,
-                        "limited_slip": 1.6, "engine_torque": 2500, "torque_curve": [0.62, 1.0, 0.78], "torque_peak_at": 0.45,
-                        "shift_up_frac": 0.90, "shift_down_idle": 1.7, "engine_inertia": 3.5,
-                        "gear_ratios": [7.5, 4.6, 3.0, 1.9, 1.32, 1.0], "reverse_ratios": [-7.0], "differential_ratio": 4.10}],
-        "hitch": [{"name": "hitch", "body": "chassis", "at": [0.0, 0.85, -4.32], "couple": "hitch_ctl.value", "brake": "drive.brake",
-                   "unseated": "brake"}],
-        "container": [{"name": "box", "body": "bed", "crown": 0.55, "load_rise": 0.30, "metal": True, "tip": "dump", "sells": True}],
-        "tailgate": [{"#": "A top-hung gate, lifted off the lip by its chains once the body tips past their slack.",
-                      "name": "gate", "container": "box", "pivot": list(GATE_PIVOT),
-                      "foot": [0.0, BED_FLOOR - 0.02, BED_Z0 - 0.06], "bend": [0.0, BED_FLOOR + 0.30, BED_Z0 - 0.06],
-                      "top": [0.0, BED_TOP, BED_Z0 - 0.06], "half_width": BED_HW + 0.08, "thickness": 0.05, "open_deg": 3,
-                      "chain_eye": list(CHAIN_EYE), "chain_slack": 0.30,
-                      "chain_anchor": {"body": "chassis", "at": list(CHAIN_ANCHOR)}, "part": "tailgate"}],
+        "bogie": [
+            {"name": "tandem", "axles": ["mid_axle", "rear_axle"], "pitch_max_deg": 9, "rate": 0.8}
+        ],
+        "road_drive": [
+            {
+                "name": "drive",
+                "engine": "engine",
+                "axles": ["front_axle", "mid_axle", "rear_axle"],
+                "throttle": "throttle.value",
+                "brake": "brake.value",
+                "park": "park.value",
+                "steer": "steer.value",
+                "steer_max_deg": 40,
+                "steer_rate": 0.9,
+                "brake_torque": 14000,
+                "max_speed": 29.0,
+                "limited_slip": 1.6,
+                "engine_torque": 2500,
+                "torque_curve": [0.62, 1.0, 0.78],
+                "torque_peak_at": 0.45,
+                "shift_up_frac": 0.90,
+                "shift_down_idle": 1.7,
+                "engine_inertia": 3.5,
+                "gear_ratios": [7.5, 4.6, 3.0, 1.9, 1.32, 1.0],
+                "reverse_ratios": [-7.0],
+                "differential_ratio": 4.10,
+            }
+        ],
+        "hitch": [
+            {
+                "name": "hitch",
+                "body": "chassis",
+                "at": [0.0, 0.85, -4.32],
+                "couple": "hitch_ctl.value",
+                "brake": "drive.brake",
+                "unseated": "brake",
+            }
+        ],
+        "container": [
+            {
+                "name": "box",
+                "body": "bed",
+                "crown": 0.55,
+                "load_rise": 0.30,
+                "metal": True,
+                "tip": "dump",
+                "sells": True,
+            }
+        ],
+        "tailgate": [
+            {
+                "#": "A top-hung gate, lifted off the lip by its chains once the body tips past their slack.",
+                "name": "gate",
+                "container": "box",
+                "pivot": list(GATE_PIVOT),
+                "foot": [0.0, BED_FLOOR - 0.02, BED_Z0 - 0.06],
+                "bend": [0.0, BED_FLOOR + 0.30, BED_Z0 - 0.06],
+                "top": [0.0, BED_TOP, BED_Z0 - 0.06],
+                "half_width": BED_HW + 0.08,
+                "thickness": 0.05,
+                "open_deg": 3,
+                "chain_eye": list(CHAIN_EYE),
+                "chain_slack": 0.30,
+                "chain_anchor": {"body": "chassis", "at": list(CHAIN_ANCHOR)},
+                "part": "tailgate",
+            }
+        ],
         "recovery": [
             {"body": "chassis", "side": "front", "at": [0.62, 0.55, 4.55], "drawn": False},
             {"body": "chassis", "side": "front", "at": [-0.62, 0.55, 4.55], "drawn": False},
             {"body": "chassis", "side": "rear", "at": [0.0, 0.85, -4.32], "drawn": False},
         ],
-        "model": {"file": MESH, "rig": RIG, "color": [0.64, 0.07, 0.10],
-                  "frames": [{"body": "chassis", "at": [0.0, 0.0, 0.0]}, {"tailgate": "gate"}]},
+        "model": {
+            "file": MESH,
+            "rig": RIG,
+            "color": [0.64, 0.07, 0.10],
+            "frames": [{"body": "chassis", "at": [0.0, 0.0, 0.0]}, {"tailgate": "gate"}],
+        },
         "lamp": [
             {"part": "body", "at": [0.86, 1.30, 4.27], "aim": [0.0, -0.05, 1.0]},
             {"part": "body", "at": [-0.86, 1.30, 4.27], "aim": [0.0, -0.05, 1.0]},
@@ -327,13 +648,37 @@ def item():
 
 
 def rig():
-    hubs = [("wheel_fr", 0), ("wheel_fl", 1), ("wheel_mr", 2), ("wheel_ml", 3), ("wheel_rr", 4), ("wheel_rl", 5)]
+    hubs = [
+        ("wheel_fr", 0),
+        ("wheel_fl", 1),
+        ("wheel_mr", 2),
+        ("wheel_ml", 3),
+        ("wheel_rr", 4),
+        ("wheel_rl", 5),
+    ]
     return {
         "road_wheel": [{"part": p, "wheel": w} for p, w in hubs],
-        "rigid_axle": [{"part": "axle_front", "wheels": [0, 1], "frame": 0}, {"part": "axle_mid", "wheels": [2, 3], "frame": 0},
-                       {"part": "axle_rear", "wheels": [4, 5], "frame": 0}],
-        "beam": [{"part": "beam_r", "frame": 0, "at": [-0.62, AXLE_Y + 0.03, TANDEM_Z], "axis": [1.0, 0.0, 0.0], "angle": 0},
-                 {"part": "beam_l", "frame": 0, "at": [0.62, AXLE_Y + 0.03, TANDEM_Z], "axis": [1.0, 0.0, 0.0], "angle": 1}],
+        "rigid_axle": [
+            {"part": "axle_front", "wheels": [0, 1], "frame": 0},
+            {"part": "axle_mid", "wheels": [2, 3], "frame": 0},
+            {"part": "axle_rear", "wheels": [4, 5], "frame": 0},
+        ],
+        "beam": [
+            {
+                "part": "beam_r",
+                "frame": 0,
+                "at": [-0.62, AXLE_Y + 0.03, TANDEM_Z],
+                "axis": [1.0, 0.0, 0.0],
+                "angle": 0,
+            },
+            {
+                "part": "beam_l",
+                "frame": 0,
+                "at": [0.62, AXLE_Y + 0.03, TANDEM_Z],
+                "axis": [1.0, 0.0, 0.0],
+                "angle": 1,
+            },
+        ],
         "cylinder": [HOIST_ROW],
         "posed": [{"part": "tailgate", "frame": 1}],
     }

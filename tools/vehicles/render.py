@@ -5,14 +5,14 @@
 Workbench engine, vertex colours, studio light. The views: front left, rear right, left side, top.
 """
 
-import math
+import os
 import sys
 
 import bpy
 import numpy as np
 from mathutils import Vector
 
-args = sys.argv[sys.argv.index("--") + 1:]
+args = sys.argv[sys.argv.index("--") + 1 :]
 glb, png = args[0], args[1]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -59,7 +59,12 @@ scene.camera = cam
 cam.data.lens = 50
 
 # Blender axes after the glTF import: the machine's forward is -Y, its left +X, up +Z.
-views = [((1.0, -1.0, 0.55), 1.0), ((-1.0, 1.0, 0.5), 1.0), ((1.0, 0.0, 0.08), 0.9), ((0.0, 0.0001, 1.0), 0.95)]
+views = [
+    ((1.0, -1.0, 0.55), 1.0),
+    ((-1.0, 1.0, 0.5), 1.0),
+    ((1.0, 0.0, 0.08), 0.9),
+    ((0.0, 0.0001, 1.0), 0.95),
+]
 tiles = []
 for i, (d, zoom) in enumerate(views):
     dv = Vector(d).normalized()
@@ -79,7 +84,6 @@ out.pixels[:] = sheet.ravel()
 out.filepath_raw = png
 out.file_format = "PNG"
 out.save()
-import os
 for i in range(len(views)):
     os.remove(png + f".{i}.png")
 print("sheet:", png)
