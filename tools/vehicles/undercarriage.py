@@ -16,14 +16,37 @@ from geom import box
 class Track:
     """Undercarriage layout. Positions are (z, y) in the item's frame; x is the belt's middle."""
 
-    def __init__(self, x, shoe_w, pitch, shoe_t, grouser, sprocket, idler, rollers, carriers=(),
-                 frame_colour="#2b2c2e", shoe_colour="#3a3b3d", wheel_colour="#3d3f42"):
-        self.x, self.shoe_w, self.pitch, self.shoe_t, self.grouser = x, shoe_w, pitch, shoe_t, grouser
+    def __init__(
+        self,
+        x,
+        shoe_w,
+        pitch,
+        shoe_t,
+        grouser,
+        sprocket,
+        idler,
+        rollers,
+        carriers=(),
+        frame_colour="#2b2c2e",
+        shoe_colour="#3a3b3d",
+        wheel_colour="#3d3f42",
+    ):
+        self.x, self.shoe_w, self.pitch, self.shoe_t, self.grouser = (
+            x,
+            shoe_w,
+            pitch,
+            shoe_t,
+            grouser,
+        )
         self.sprocket = sprocket  # (z, y, r)
         self.idler = idler  # (z, y, r)
         self.rollers = rollers  # [(z, y, r)] bottom rollers
         self.carriers = carriers  # [(z, y, r)] top rollers
-        self.frame_colour, self.shoe_colour, self.wheel_colour = frame_colour, shoe_colour, wheel_colour
+        self.frame_colour, self.shoe_colour, self.wheel_colour = (
+            frame_colour,
+            shoe_colour,
+            wheel_colour,
+        )
 
     def loop(self):
         """The pin line: (z, y) points, clockwise seen from +x, and its length."""
@@ -45,7 +68,12 @@ class Track:
                 out.append(p)
         if math.hypot(out[0][0] - out[-1][0], out[0][1] - out[-1][1]) < 0.02:
             out.pop()
-        L = sum(math.hypot(out[(i + 1) % len(out)][0] - out[i][0], out[(i + 1) % len(out)][1] - out[i][1]) for i in range(len(out)))
+        L = sum(
+            math.hypot(
+                out[(i + 1) % len(out)][0] - out[i][0], out[(i + 1) % len(out)][1] - out[i][1]
+            )
+            for i in range(len(out))
+        )
         return out, L
 
     def at(self, loop, s):
@@ -57,7 +85,10 @@ class Track:
             seg = math.hypot(b[0] - a[0], b[1] - a[1])
             if L + seg >= s:
                 t = (s - L) / seg
-                return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), ((b[0] - a[0]) / seg, (b[1] - a[1]) / seg)
+                return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), (
+                    (b[0] - a[0]) / seg,
+                    (b[1] - a[1]) / seg,
+                )
             L += seg
         return loop[0], (1.0, 0.0)
 
@@ -80,7 +111,9 @@ def _hull2(pts):
     return lower[:-1] + upper[:-1]
 
 
-def build(model, t, hull_part="body", frame_points=None, roller_guard=True, sprocket_teeth=22, prefix="uc"):
+def build(
+    model, t, hull_part="body", frame_points=None, roller_guard=True, sprocket_teeth=22, prefix="uc"
+):
     """Add both sides' frames, wheels and shoes to the model. Returns the rig rows (path, track,
     wheel) and the loop's length."""
     loop, L = t.loop()
@@ -94,11 +127,25 @@ def build(model, t, hull_part="body", frame_points=None, roller_guard=True, spro
         # Track roller frame: a box beam inside the belt between the idler and the sprocket.
         zf, zr = t.idler[0], t.rollers[-1][0] if t.rollers else t.sprocket[0]
         ybot = min(y for _, y, _ in t.rollers) if t.rollers else t.idler[1]
-        frame_pts = frame_points or [(zf - 0.1, t.idler[1] + 0.05), (zf - 0.1, ybot + 0.02), (zr, ybot + 0.02), (zr, t.idler[1] + 0.12)]
+        frame_pts = frame_points or [
+            (zf - 0.1, t.idler[1] + 0.05),
+            (zf - 0.1, ybot + 0.02),
+            (zr, ybot + 0.02),
+            (zr, t.idler[1] + 0.12),
+        ]
         body.add(g.side_prism(frame_pts, x - t.shoe_w * 0.32, x + t.shoe_w * 0.32), t.frame_colour)
         if roller_guard and t.rollers:
-            body.add(box((0.012, 0.09, (t.rollers[0][0] - t.rollers[-1][0]) / 2 + 0.12),
-                         (x + side * (t.shoe_w * 0.36), ybot + 0.06, (t.rollers[0][0] + t.rollers[-1][0]) / 2)), t.frame_colour)
+            body.add(
+                box(
+                    (0.012, 0.09, (t.rollers[0][0] - t.rollers[-1][0]) / 2 + 0.12),
+                    (
+                        x + side * (t.shoe_w * 0.36),
+                        ybot + 0.06,
+                        (t.rollers[0][0] + t.rollers[-1][0]) / 2,
+                    ),
+                ),
+                t.frame_colour,
+            )
         # Wheels: each its own part, spun by the rig.
         wheels = [("sprocket", t.sprocket, True), ("idler", t.idler, False)]
         wheels += [(f"roller{i + 1}", r, False) for i, r in enumerate(t.rollers)]
@@ -107,11 +154,13 @@ def build(model, t, hull_part="body", frame_points=None, roller_guard=True, spro
             name = f"{prefix}_{nm}_{tag}"
             wp = model.part(name, (x, y, z), hull_part)
             if sprocket:
-                hub = g.lathe([(r * 0.62, -t.shoe_w * 0.45), (r * 0.62, t.shoe_w * 0.45)], (x, y, z), "x", 24)
+                hub = g.lathe(
+                    [(r * 0.62, -t.shoe_w * 0.45), (r * 0.62, t.shoe_w * 0.45)], (x, y, z), "x", 24
+                )
                 wp.add(hub, t.wheel_colour)
                 for k in range(sprocket_teeth):
                     a = 2 * math.pi * k / sprocket_teeth
-                    c, s = math.cos(a), math.sin(a)
+                    s = math.sin(a)
                     pts = []
                     for rr, half in ((r * 0.80, 0.55), (r * 1.02, 0.25)):
                         for dw in (-1, 1):
@@ -120,14 +169,39 @@ def build(model, t, hull_part="body", frame_points=None, roller_guard=True, spro
                                 pts.append((x + dx, y + rr * math.sin(aa), z + rr * math.cos(aa)))
                     wp.add(g.hull(pts), "#222325")
                 # The final drive housing behind it, on the hull side.
-                body.add(g.lathe([(r * 0.75, -0.25), (r * 0.75, 0.0)], (x - side * (t.shoe_w * 0.5 + 0.0), y, z), "x", 24)
-                         if side > 0 else g.lathe([(r * 0.75, 0.0), (r * 0.75, 0.25)], (x + t.shoe_w * 0.5, y, z), "x", 24),
-                         "#2a2b2d")
+                body.add(
+                    g.lathe(
+                        [(r * 0.75, -0.25), (r * 0.75, 0.0)],
+                        (x - side * (t.shoe_w * 0.5 + 0.0), y, z),
+                        "x",
+                        24,
+                    )
+                    if side > 0
+                    else g.lathe(
+                        [(r * 0.75, 0.0), (r * 0.75, 0.25)], (x + t.shoe_w * 0.5, y, z), "x", 24
+                    ),
+                    "#2a2b2d",
+                )
             else:
-                prof = [(r * 0.55, -t.shoe_w * 0.42), (r * 0.98, -t.shoe_w * 0.40), (r, -t.shoe_w * 0.30), (r * 0.80, -t.shoe_w * 0.22),
-                        (r * 0.80, t.shoe_w * 0.22), (r, t.shoe_w * 0.30), (r * 0.98, t.shoe_w * 0.40), (r * 0.55, t.shoe_w * 0.42)]
+                prof = [
+                    (r * 0.55, -t.shoe_w * 0.42),
+                    (r * 0.98, -t.shoe_w * 0.40),
+                    (r, -t.shoe_w * 0.30),
+                    (r * 0.80, -t.shoe_w * 0.22),
+                    (r * 0.80, t.shoe_w * 0.22),
+                    (r, t.shoe_w * 0.30),
+                    (r * 0.98, t.shoe_w * 0.40),
+                    (r * 0.55, t.shoe_w * 0.42),
+                ]
                 wp.add(g.lathe(prof, (x, y, z), "x", 24, smooth=False), t.wheel_colour)
-            rig_wheel.append({"node": name, "side": side, "radius_m": round(r + t.shoe_t / 2, 4), "carrier": nm.startswith("carrier")})
+            rig_wheel.append(
+                {
+                    "node": name,
+                    "side": side,
+                    "radius_m": round(r + t.shoe_t / 2, 4),
+                    "carrier": nm.startswith("carrier"),
+                }
+            )
         # Shoes.
         for i in range(n):
             s = i * pitch
@@ -139,15 +213,31 @@ def build(model, t, hull_part="body", frame_points=None, roller_guard=True, spro
             # the travel: the tangent (tz, ty) turned +90 degrees, (z, y) = (-ty, tz).
             outward = (0.0, tz, -ty)
             xa = g.cross(outward, fz)
-            rot = ((xa[0], outward[0], fz[0]), (xa[1], outward[1], fz[1]), (xa[2], outward[2], fz[2]))
+            rot = (
+                (xa[0], outward[0], fz[0]),
+                (xa[1], outward[1], fz[1]),
+                (xa[2], outward[2], fz[2]),
+            )
             sp = model.part(name, (x, py, pz), hull_part, rot=rot)
             hw = t.shoe_w / 2
             plate = box((hw, t.shoe_t * 0.25, pitch * 0.47), (0, 0, 0))
-            grouser = box((hw, t.grouser / 2, 0.022), (0, t.shoe_t * 0.25 + t.grouser / 2, -pitch * 0.18), chamfer=0.006)
+            grouser = box(
+                (hw, t.grouser / 2, 0.022),
+                (0, t.shoe_t * 0.25 + t.grouser / 2, -pitch * 0.18),
+                chamfer=0.006,
+            )
             link = box((0.045, t.shoe_t * 0.35, pitch * 0.5), (0, -t.shoe_t * 0.4, 0))
-            mesh = plate + grouser + link.moved((t.shoe_w * 0.22, 0, 0)) + link.moved((-t.shoe_w * 0.22, 0, 0))
+            mesh = (
+                plate
+                + grouser
+                + link.moved((t.shoe_w * 0.22, 0, 0))
+                + link.moved((-t.shoe_w * 0.22, 0, 0))
+            )
             sp.add(mesh.turned(rot).moved((x, py, pz)), t.shoe_colour)
             rig_track.append({"node": name, "side": side, "phase_m": round(s, 5)})
-    rig = {"path": {"points": [[round(z, 5), round(y, 5)] for z, y in loop]}, "track": rig_track, "wheel": rig_wheel}
+    rig = {
+        "path": {"points": [[round(z, 5), round(y, 5)] for z, y in loop]},
+        "track": rig_track,
+        "wheel": rig_wheel,
+    }
     return rig, L, n, pitch
-

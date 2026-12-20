@@ -19,9 +19,11 @@ and what is inference.
 
 ## Build and install
 
-1. Run `just build` to write `mods/` (Python 3, no packages needed).
+1. Run `just build` to write `mods/`. It needs [uv](https://docs.astral.sh/uv/), which installs Python and the dev tools.
 2. Run `just install` to copy the mods into each Dirt Town profile's `mods` folder.
 3. Start the game, then run `just log` to see which mods loaded or why one was refused.
+
+`just check` runs ruff and ty; `just fmt` applies ruff fixes and formatting.
 
 `just uninstall` removes every `dtv_*` mod from the same folders.
 

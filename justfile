@@ -6,7 +6,18 @@ dt_mods := env_var_or_default("DT_MODS", "")
 
 # Build every machine (or the named generators) into mods/.
 build *names:
-    python3 tools/vehicles/build.py {{names}}
+    uv run python tools/vehicles/build.py {{names}}
+
+# Lint, check formatting and type-check the generators.
+check:
+    uv run ruff check
+    uv run ruff format --check
+    uv run ty check
+
+# Apply ruff fixes and formatting.
+fmt:
+    uv run ruff check --fix
+    uv run ruff format
 
 # Render a review sheet of one item: just render dtv_dozer_large
 render item:

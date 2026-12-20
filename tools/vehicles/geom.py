@@ -52,7 +52,14 @@ def lerp(a, b, t):
 def rot_matrix(deg):
     """Rotation about x, then y, then z (degrees), as the mod format's rot_deg turns a box."""
     rx, ry, rz = (math.radians(d) for d in deg)
-    cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
+    cx, sx, cy, sy, cz, sz = (
+        math.cos(rx),
+        math.sin(rx),
+        math.cos(ry),
+        math.sin(ry),
+        math.cos(rz),
+        math.sin(rz),
+    )
     mx = ((1, 0, 0), (0, cx, -sx), (0, sx, cx))
     my = ((cy, 0, sy), (0, 1, 0), (-sy, 0, cy))
     mz = ((cz, -sz, 0), (sz, cz, 0), (0, 0, 1))
@@ -60,7 +67,9 @@ def rot_matrix(deg):
 
 
 def matmul(a, b):
-    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+    return tuple(
+        tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3)
+    )
 
 
 def apply(m, v):
@@ -72,9 +81,11 @@ def axis_matrix(axis, deg):
     x, y, z = norm(axis)
     a = math.radians(deg)
     c, s, t = math.cos(a), math.sin(a), 1 - math.cos(a)
-    return ((t * x * x + c, t * x * y - s * z, t * x * z + s * y),
-            (t * x * y + s * z, t * y * y + c, t * y * z - s * x),
-            (t * x * z - s * y, t * y * z + s * x, t * z * z + c))
+    return (
+        (t * x * x + c, t * x * y - s * z, t * x * z + s * y),
+        (t * x * y + s * z, t * y * y + c, t * y * z - s * x),
+        (t * x * z - s * y, t * y * z + s * x, t * z * z + c),
+    )
 
 
 def look_matrix(direction):
@@ -122,7 +133,9 @@ class Mesh:
 
     def map(self, fp, fn=None):
         fn = fn or (lambda n: n)
-        return Mesh([(fp(a), fp(b), fp(c), fn(na), fn(nb), fn(nc)) for a, b, c, na, nb, nc in self.tris])
+        return Mesh(
+            [(fp(a), fp(b), fp(c), fn(na), fn(nb), fn(nc)) for a, b, c, na, nb, nc in self.tris]
+        )
 
     def moved(self, d):
         return self.map(lambda p: add(p, d))
@@ -132,13 +145,25 @@ class Mesh:
 
     def mirrored_x(self):
         """The mesh mirrored across x = 0, its winding kept outward."""
-        return Mesh([((-a[0], a[1], a[2]), (-c[0], c[1], c[2]), (-b[0], b[1], b[2]),
-                      (-na[0], na[1], na[2]), (-nc[0], nc[1], nc[2]), (-nb[0], nb[1], nb[2]))
-                     for a, b, c, na, nb, nc in self.tris])
+        return Mesh(
+            [
+                (
+                    (-a[0], a[1], a[2]),
+                    (-c[0], c[1], c[2]),
+                    (-b[0], b[1], b[2]),
+                    (-na[0], na[1], na[2]),
+                    (-nc[0], nc[1], nc[2]),
+                    (-nb[0], nb[1], nb[2]),
+                )
+                for a, b, c, na, nb, nc in self.tris
+            ]
+        )
 
     def bounds(self):
         pts = [p for t in self.tris for p in t[:3]]
-        return tuple(min(p[i] for p in pts) for i in range(3)), tuple(max(p[i] for p in pts) for i in range(3))
+        return tuple(min(p[i] for p in pts) for i in range(3)), tuple(
+            max(p[i] for p in pts) for i in range(3)
+        )
 
 
 def flat_poly(pts):
@@ -220,8 +245,11 @@ def box(half, at=(0.0, 0.0, 0.0), rot=None, chamfer=0.0):
         for sy in (-1, 1):
             for sz in (-1, 1):
                 if e > 0:
-                    pts += [(sx * hx, sy * (hy - e), sz * (hz - e)), (sx * (hx - e), sy * hy, sz * (hz - e)),
-                            (sx * (hx - e), sy * (hy - e), sz * hz)]
+                    pts += [
+                        (sx * hx, sy * (hy - e), sz * (hz - e)),
+                        (sx * (hx - e), sy * hy, sz * (hz - e)),
+                        (sx * (hx - e), sy * (hy - e), sz * hz),
+                    ]
                 else:
                     pts.append((sx * hx, sy * hy, sz * hz))
     m = hull(pts)
@@ -234,13 +262,12 @@ def block(points, chamfer=0.0):
     """The convex hull of points; with chamfer, each corner is cut back toward the middle."""
     if chamfer <= 0:
         return hull(points)
-    c = mul(fold(points), 1.0 / len(points))
     pts = []
     for i, p in enumerate(points):
         for j, q in enumerate(points):
             if i != j:
                 d = sub(q, p)
-                if 1e-6 < length(d):
+                if length(d) > 1e-6:
                     pts.append(add(p, mul(norm(d), min(chamfer, 0.4 * length(d)))))
     return hull(pts) if len(pts) <= 90 else hull(points)
 
@@ -262,8 +289,13 @@ def ear_clip(poly):
             a, b, c = poly[i0], poly[i1], poly[i2]
             if area2(a, b, c) <= 1e-12:
                 continue
-            if any(area2(a, b, poly[j]) >= 0 and area2(b, c, poly[j]) >= 0 and area2(c, a, poly[j]) >= 0
-                   for j in idx if j not in (i0, i1, i2)):
+            if any(
+                area2(a, b, poly[j]) >= 0
+                and area2(b, c, poly[j]) >= 0
+                and area2(c, a, poly[j]) >= 0
+                for j in idx
+                if j not in (i0, i1, i2)
+            ):
                 continue
             out.append((i0, i1, i2))
             idx.pop(k)
@@ -276,8 +308,10 @@ def ear_clip(poly):
 
 
 def signed_area(poly):
-    return 0.5 * sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
-                     for i in range(len(poly)))
+    return 0.5 * sum(
+        poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
+        for i in range(len(poly))
+    )
 
 
 def side_prism(profile, x0, x1):
@@ -292,8 +326,19 @@ def side_prism(profile, x0, x1):
     for i, j, k in tris:
         a, b, c = prof[i], prof[j], prof[k]
         # In the (z, y) plane, +x = cross(z, y)?  z x y = -x, so CCW in (z, y) faces -x.
-        out.tris.append(((x0, a[1], a[0]), (x0, b[1], b[0]), (x0, c[1], c[0]), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0)))
-        out.tris.append(((x1, a[1], a[0]), (x1, c[1], c[0]), (x1, b[1], b[0]), (1, 0, 0), (1, 0, 0), (1, 0, 0)))
+        out.tris.append(
+            (
+                (x0, a[1], a[0]),
+                (x0, b[1], b[0]),
+                (x0, c[1], c[0]),
+                (-1, 0, 0),
+                (-1, 0, 0),
+                (-1, 0, 0),
+            )
+        )
+        out.tris.append(
+            ((x1, a[1], a[0]), (x1, c[1], c[0]), (x1, b[1], b[0]), (1, 0, 0), (1, 0, 0), (1, 0, 0))
+        )
     for i in range(len(prof)):
         a, b = prof[i], prof[(i + 1) % len(prof)]
         q = [(x0, a[1], a[0]), (x1, a[1], a[0]), (x1, b[1], b[0]), (x0, b[1], b[0])]
@@ -329,6 +374,7 @@ def lathe(profile, center, axis="x", segs=32, smooth=True, cap=True, phase=0.0):
     """A body of revolution: profile [(r, t), ...] (radius, distance along the axis) turned about a
     line through center along axis 'x', 'y' or 'z'. Profile runs in increasing t along the outside;
     with cap, the first and last points are closed with flat discs where r > 0."""
+
     def place(r, t, a):
         c, s = math.cos(a), math.sin(a)
         if axis == "x":
@@ -415,9 +461,16 @@ def tyre(center, radius, width, rim_radius, lugs=24, lug_depth=0.04, segs=48):
     shoulder = radius - lug_depth
     bead = rim_radius
     # The carcass section, from the inner bead over the shoulder to the outer bead.
-    prof = [(bead, -half * 0.92), (shoulder - 0.35 * (shoulder - bead), -half), (shoulder - 0.06 * (shoulder - bead), -half * 0.9),
-            (shoulder, -half * 0.7), (shoulder, half * 0.7), (shoulder - 0.06 * (shoulder - bead), half * 0.9),
-            (shoulder - 0.35 * (shoulder - bead), half), (bead, half * 0.92)]
+    prof = [
+        (bead, -half * 0.92),
+        (shoulder - 0.35 * (shoulder - bead), -half),
+        (shoulder - 0.06 * (shoulder - bead), -half * 0.9),
+        (shoulder, -half * 0.7),
+        (shoulder, half * 0.7),
+        (shoulder - 0.06 * (shoulder - bead), half * 0.9),
+        (shoulder - 0.35 * (shoulder - bead), half),
+        (bead, half * 0.92),
+    ]
     out = lathe(prof, center, "x", segs, smooth=True, cap=False)
     # Chevron lugs: two blocks per pitch, offset across the tread.
     for i in range(lugs):
@@ -442,17 +495,30 @@ def rim(center, rim_radius, width, side, segs=32):
     """A steel wheel rim about x, its dish facing side (+1 left, -1 right)."""
     half = width / 2
     r = rim_radius
-    prof = [(r * 0.98, -half), (r * 1.06, -half * 0.96), (r * 1.06, -half * 0.86), (r * 0.98, -half * 0.8),
-            (r * 0.98, half * 0.8), (r * 1.06, half * 0.86), (r * 1.06, half * 0.96), (r * 0.98, half)]
+    prof = [
+        (r * 0.98, -half),
+        (r * 1.06, -half * 0.96),
+        (r * 1.06, -half * 0.86),
+        (r * 0.98, -half * 0.8),
+        (r * 0.98, half * 0.8),
+        (r * 1.06, half * 0.86),
+        (r * 1.06, half * 0.96),
+        (r * 0.98, half),
+    ]
     out = lathe(prof, center, "x", segs, smooth=False, cap=False)
     # The inside of the rim, wound inward-facing (seen from the hub).
     inner = lathe([(r * 0.93, half), (r * 0.93, -half)], center, "x", segs, smooth=False, cap=False)
     out += inner
     # The disc and hub on the dish side.
     face_t = side * half * 0.25
-    out += lathe([(r * 0.94, face_t - 0.02), (r * 0.94, face_t + 0.02)], center, "x", segs, smooth=False)
-    out += lathe([(r * 0.34, face_t), (r * 0.30, face_t + side * 0.08)], center, "x", 16, smooth=False) if side > 0 else \
-        lathe([(r * 0.30, face_t - 0.08), (r * 0.34, face_t)], center, "x", 16, smooth=False)
+    out += lathe(
+        [(r * 0.94, face_t - 0.02), (r * 0.94, face_t + 0.02)], center, "x", segs, smooth=False
+    )
+    out += (
+        lathe([(r * 0.34, face_t), (r * 0.30, face_t + side * 0.08)], center, "x", 16, smooth=False)
+        if side > 0
+        else lathe([(r * 0.30, face_t - 0.08), (r * 0.34, face_t)], center, "x", 16, smooth=False)
+    )
     return out
 
 
@@ -521,4 +587,4 @@ class Model:
 
 def hexrgb(h):
     h = h.lstrip("#")
-    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))

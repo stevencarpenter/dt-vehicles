@@ -7,14 +7,64 @@ inside a value is written inline.
 
 import json
 
-ARRAYS = {"item", "requires", "body", "joint", "plane", "seat", "passenger_seat", "engine", "control",
-          "filter", "pump", "ram", "steer", "roll_spring", "track_pair", "axle", "bogie", "hydrostatic_drive",
-          "wheel_drive", "road_drive", "grade_hold", "hitch", "container", "tailgate", "recovery", "lamp",
-          "tell_tale", "hose", "key_fob", "driver", "screen", "light_bar", "engine_voice", "pump_voice",
-          "track_voice", "klonk", "horn", "bed_voice", "jolt_voice", "drive_voice", "ram_voice",
-          # rig file rows
-          "track", "wheel", "cylinder", "rocker_link", "road_wheel", "rigid_axle", "beam", "pinned_ram",
-          "telescope", "posed", "driveshaft", "tp_linkage", "chain", "hull"}
+ARRAYS = {
+    "item",
+    "requires",
+    "body",
+    "joint",
+    "plane",
+    "seat",
+    "passenger_seat",
+    "engine",
+    "control",
+    "filter",
+    "pump",
+    "ram",
+    "steer",
+    "roll_spring",
+    "track_pair",
+    "axle",
+    "bogie",
+    "hydrostatic_drive",
+    "wheel_drive",
+    "road_drive",
+    "grade_hold",
+    "hitch",
+    "container",
+    "tailgate",
+    "recovery",
+    "lamp",
+    "tell_tale",
+    "hose",
+    "key_fob",
+    "driver",
+    "screen",
+    "light_bar",
+    "engine_voice",
+    "pump_voice",
+    "track_voice",
+    "klonk",
+    "horn",
+    "bed_voice",
+    "jolt_voice",
+    "drive_voice",
+    "ram_voice",
+    # rig file rows
+    "track",
+    "wheel",
+    "cylinder",
+    "rocker_link",
+    "road_wheel",
+    "rigid_axle",
+    "beam",
+    "pinned_ram",
+    "telescope",
+    "posed",
+    "driveshaft",
+    "tp_linkage",
+    "chain",
+    "hull",
+}
 
 
 def value(v):
@@ -41,7 +91,11 @@ def _is_rows(k, v):
 
 
 def _table(lines, prefix, d):
-    plain = [(k, v) for k, v in d.items() if not isinstance(v, dict) and not _is_rows(k, v) and not k.startswith("#")]
+    plain = [
+        (k, v)
+        for k, v in d.items()
+        if not isinstance(v, dict) and not _is_rows(k, v) and not k.startswith("#")
+    ]
     for k, v in plain:
         lines.append(f"{k} = {value(v)}")
     for k, v in d.items():
