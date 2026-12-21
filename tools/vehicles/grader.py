@@ -20,7 +20,7 @@ import math
 import geom as g
 import parts as P
 import voices as V
-from geom import block, box, cylinder, lathe, plate
+from geom import block, box, cylinder, lathe, plate, tagged
 
 MOD_ID = "dtv_motor_grader"
 ITEM_ID = "dtv_motor_grader"
@@ -113,72 +113,115 @@ def model():
 
 def _rear(m, p):
     e = ENGINE
-    # Rear frame rails from the articulation back to the bumper.
-    for s in (-1, 1):
-        p.add(box((0.10, 0.16, 2.45), (s * 0.42, 1.05, -0.30)), FRAME_DARK)
-    p.add(box((0.55, 0.16, 0.30), (0.0, 1.05, 1.85)), FRAME_DARK)
-    # Engine enclosure with louvred side doors, the radiator grille at the rear.
-    p.add(
-        box(
-            (e["hw"], (e["y1"] - e["y0"]) / 2, (e["z1"] - e["z0"]) / 2),
-            (0.0, (e["y0"] + e["y1"]) / 2, (e["z0"] + e["z1"]) / 2),
-            chamfer=0.04,
-        ),
-        YELLOW,
-        "paint",
+    c = CAB
+    p.spec(
+        "grader.rear_frame",
+        artic=ARTIC,
+        rail_x=0.42,
+        rail_y=(0.90, 1.20),
+        rail_z=(-2.62, 1.70),
+        bumper=dict(hw=1.10, y=(0.77, 1.13), z=(-2.85, -2.65)),
+        pedestal=dict(hw=c["hw"], y=(1.20, c["y0"]), z=(c["z0"] - 0.05, 1.75)),
+        engine=e,
+        tandem=TANDEM,
+        case_x=CASE_X,
+        axle_y=AXLE_Y,
+        tread=TREAD,
+        tyre=(TYRE_R, TYRE_W),
+        artic_base=[(s * 0.45, 1.10, 1.55) for s in (-1, 1)],
     )
-    for s in (-1, 1):
-        for zz in (-2.0, -1.2, -0.4):
-            for i in range(6):
-                p.add(
-                    box(
-                        (0.006, 0.012, 0.30), (s * (e["hw"] + 0.006), e["y1"] - 0.25 - i * 0.08, zz)
-                    ),
-                    DARK,
-                )
-    p.add(
-        box(
-            (e["hw"] - 0.08, (e["y1"] - e["y0"]) / 2 - 0.12, 0.02),
-            (0.0, (e["y0"] + e["y1"]) / 2, e["z0"] - 0.02),
-        ),
-        DARK,
-    )
-    for i in range(10):
+    with tagged("grader.rear_frame"):
+        # Rear frame rails from the articulation back to the bumper.
+        for s in (-1, 1):
+            p.add(box((0.10, 0.16, 2.45), (s * 0.42, 1.05, -0.30)), FRAME_DARK)
+        p.add(box((0.55, 0.16, 0.30), (0.0, 1.05, 1.85)), FRAME_DARK)
+        # Rear bumper and hitch plate.
+        p.add(box((1.10, 0.18, 0.10), (0.0, 0.95, -2.75), chamfer=0.02), YELLOW, "paint")
+        # The cab's pedestal on the rear frame's front.
         p.add(
-            box((e["hw"] - 0.10, 0.008, 0.02), (0.0, e["y0"] + 0.18 + i * 0.09, e["z0"] - 0.04)),
+            box(
+                (c["hw"], 0.20, (c["z1"] - c["z0"]) / 2),
+                (0.0, c["y0"] - 0.20, (c["z0"] + c["z1"]) / 2),
+            ),
+            YELLOW,
+            "paint",
+        )
+    p.spec(
+        "grader.hood",
+        engine=e,
+        exhaust=(-0.35, -1.6, e["y1"] + 0.55),
+        intake=(0.35, -1.2, e["y1"] + 0.40),
+    )
+    with tagged("grader.hood"):
+        # Engine enclosure with louvred side doors, the radiator grille at the rear.
+        p.add(
+            box(
+                (e["hw"], (e["y1"] - e["y0"]) / 2, (e["z1"] - e["z0"]) / 2),
+                (0.0, (e["y0"] + e["y1"]) / 2, (e["z0"] + e["z1"]) / 2),
+                chamfer=0.04,
+            ),
+            YELLOW,
+            "paint",
+        )
+        for s in (-1, 1):
+            for zz in (-2.0, -1.2, -0.4):
+                for i in range(6):
+                    p.add(
+                        box(
+                            (0.006, 0.012, 0.30),
+                            (s * (e["hw"] + 0.006), e["y1"] - 0.25 - i * 0.08, zz),
+                        ),
+                        DARK,
+                    )
+        p.add(
+            box(
+                (e["hw"] - 0.08, (e["y1"] - e["y0"]) / 2 - 0.12, 0.02),
+                (0.0, (e["y0"] + e["y1"]) / 2, e["z0"] - 0.02),
+            ),
+            DARK,
+        )
+        for i in range(10):
+            p.add(
+                box(
+                    (e["hw"] - 0.10, 0.008, 0.02), (0.0, e["y0"] + 0.18 + i * 0.09, e["z0"] - 0.04)
+                ),
+                FRAME_DARK,
+            )
+        # Exhaust and air intake on the enclosure.
+        p.add(cylinder((-0.35, e["y1"], -1.6), (-0.35, e["y1"] + 0.55, -1.6), 0.065, 14), DARK)
+        p.add(cylinder((0.35, e["y1"], -1.2), (0.35, e["y1"] + 0.30, -1.2), 0.11, 16), DARK)
+        p.add(
+            cylinder((0.35, e["y1"] + 0.30, -1.2), (0.35, e["y1"] + 0.40, -1.2), 0.15, 16),
             FRAME_DARK,
         )
-    # Rear bumper and hitch plate, lamps, exhaust and air intake on the enclosure.
-    p.add(box((1.10, 0.18, 0.10), (0.0, 0.95, -2.75), chamfer=0.02), YELLOW, "paint")
     for s in (-1, 1):
         P.lamp_box(p, (s * 0.85, 1.02, -2.86), (0.08, 0.06, 0.02), lens=P.RED_LAMP, aim=(0, 0, -1))
-    p.add(cylinder((-0.35, e["y1"], -1.6), (-0.35, e["y1"] + 0.55, -1.6), 0.065, 14), DARK)
-    p.add(cylinder((0.35, e["y1"], -1.2), (0.35, e["y1"] + 0.30, -1.2), 0.11, 16), DARK)
-    p.add(
-        cylinder((0.35, e["y1"] + 0.30, -1.2), (0.35, e["y1"] + 0.40, -1.2), 0.15, 16), FRAME_DARK
+    # Fenders over the tandem.
+    p.spec(
+        "grader.fenders",
+        x=(TREAD / 2 - 0.20, TREAD / 2 + 0.31),
+        y=TYRE_R * 2 + 0.10,
+        z=(-1.35, 1.35),
+        tandem=TANDEM,
+        tyre=TYRE_R,
+        axle_y=AXLE_Y,
+        hood_hw=e["hw"],
     )
-    # Fenders over the tandem and the cab on the rear frame's front.
+    with tagged("grader.fenders"):
+        for s in (-1, 1):
+            p.add(
+                box((0.25, 0.02, 1.35), (s * (TREAD / 2 + 0.05), TYRE_R * 2 + 0.10, 0.0)),
+                YELLOW,
+                "paint",
+            )
+            p.add(
+                box((0.02, 0.10, 1.35), (s * (TREAD / 2 + 0.29), TYRE_R * 2 + 0.03, 0.0)),
+                YELLOW,
+                "paint",
+            )
     for s in (-1, 1):
-        p.add(
-            box((0.25, 0.02, 1.35), (s * (TREAD / 2 + 0.05), TYRE_R * 2 + 0.10, 0.0)),
-            YELLOW,
-            "paint",
-        )
-        p.add(
-            box((0.02, 0.10, 1.35), (s * (TREAD / 2 + 0.29), TYRE_R * 2 + 0.03, 0.0)),
-            YELLOW,
-            "paint",
-        )
         P.handrail(p, [(s * 0.68, 1.30, 0.30), (s * 0.68, 2.80, 0.30)], colour=DARK)
         P.ladder(p, s * (CAB["hw"] + 0.05), 0.40, 0.55, 1.50, half_w=0.18, rungs=3, facing=s)
-    c = CAB
-    p.add(
-        box(
-            (c["hw"], 0.20, (c["z1"] - c["z0"]) / 2), (0.0, c["y0"] - 0.20, (c["z0"] + c["z1"]) / 2)
-        ),
-        YELLOW,
-        "paint",
-    )
     P.rops_cab(p, c["z0"], c["z1"], c["y0"], c["y1"], c["hw"], YELLOW, front_rake=-0.10)
     for s in (-1, 1):
         P.lamp_box(p, (s * (c["hw"] - 0.15), c["y1"] + 0.08, c["z1"] + 0.02), (0.08, 0.05, 0.04))
@@ -197,9 +240,20 @@ def _rear(m, p):
     # Tandem cases and their wheels.
     for s, tag in ((-1, "r"), (1, "l")):
         case = m.part(f"beam_{tag}", (s * CASE_X, AXLE_Y, 0.0), "rear_frame")
-        case.add(
-            box((0.10, 0.22, TANDEM + 0.30), (s * CASE_X, AXLE_Y, 0.0), chamfer=0.05), FRAME_DARK
+        case.spec(
+            "grader.tandem",
+            side=s,
+            pivot=(s * CASE_X, AXLE_Y, 0.0),
+            tandem=TANDEM,
+            x=(0.675, 0.845),
+            wheel_x=TREAD / 2,
+            tyre_w=TYRE_W,
         )
+        with tagged("grader.tandem"):
+            case.add(
+                box((0.10, 0.22, TANDEM + 0.30), (s * CASE_X, AXLE_Y, 0.0), chamfer=0.05),
+                FRAME_DARK,
+            )
         for nm, z in (("m", TANDEM), ("r", -TANDEM)):
             P.wheel(
                 m,
@@ -217,22 +271,47 @@ def _rear(m, p):
 
 def _front(m, p):
     pts = FRONT_BEAM
-    for i in range(len(pts) - 1):
-        p.add(_beam(0.0, pts[i], pts[i + 1], 0.20, 0.21), YELLOW, "paint")
-    # The articulation hinge's forks, the lift cylinders' saddle and the front axle bolster.
-    p.add(box((0.30, 0.18, 0.20), (0.0, 1.05, 2.15)), FRAME_DARK)
-    p.add(box((0.62, 0.14, 0.14), (0.0, 1.88, 4.10)), FRAME_DARK)
-    p.add(box((0.24, 0.20, 0.25), (0.0, 1.00, FRONT_Z)), FRAME_DARK)
-    p.add(box((0.30, 0.12, 0.18), (0.0, 1.00, BALL[2])), FRAME_DARK)
-    # Front push plate with a lamp bar over it.
-    p.add(box((0.95, 0.30, 0.06), (0.0, 0.85, 6.95), chamfer=0.02), YELLOW, "paint")
+    p.spec(
+        "grader.front_frame",
+        artic=ARTIC,
+        ball=BALL,
+        front_z=FRONT_Z,
+        axle_y=AXLE_Y,
+        tread=TREAD,
+        tyre=TYRE_R,
+        hw=0.20,
+        lift_base=[(s * LIFT_BASE[0], LIFT_BASE[1], LIFT_BASE[2]) for s in (-1, 1)],
+        shift_base=(-0.45, 1.80, 4.35),
+        artic_end=[(s * 0.30, 1.28, 2.85) for s in (-1, 1)],
+        push=dict(hw=0.95, y=(0.55, 1.15), z=(6.89, 7.01)),
+        lamp_bar=dict(y=2.0, z=6.80, hw=0.55),
+    )
+    with tagged("grader.front_frame"):
+        for i in range(len(pts) - 1):
+            p.add(_beam(0.0, pts[i], pts[i + 1], 0.20, 0.21), YELLOW, "paint")
+        # The articulation hinge's forks, the lift cylinders' saddle and the front axle bolster.
+        p.add(box((0.30, 0.18, 0.20), (0.0, 1.05, 2.15)), FRAME_DARK)
+        p.add(box((0.62, 0.14, 0.14), (0.0, 1.88, 4.10)), FRAME_DARK)
+        p.add(box((0.24, 0.20, 0.25), (0.0, 1.00, FRONT_Z)), FRAME_DARK)
+        p.add(box((0.30, 0.12, 0.18), (0.0, 1.00, BALL[2])), FRAME_DARK)
+        # Front push plate with a lamp bar over it.
+        p.add(box((0.95, 0.30, 0.06), (0.0, 0.85, 6.95), chamfer=0.02), YELLOW, "paint")
+        for s in (-1, 1):
+            p.add(_rod((s * 0.25, 1.40, 6.55), (s * 0.25, 2.05, 6.80), 0.025), DARK)
+        p.add(box((0.55, 0.025, 0.025), (0.0, 2.05, 6.80)), DARK)
+        for s in (-1, 1):
+            p.add(
+                box((0.22, 0.02, 0.50), (s * (TREAD / 2 + 0.02), TYRE_R * 2 + 0.08, FRONT_Z)),
+                YELLOW,
+                "paint",
+            )
     for s in (-1, 1):
-        p.add(_rod((s * 0.25, 1.40, 6.55), (s * 0.25, 2.05, 6.80), 0.025), DARK)
         P.lamp_box(p, (s * 0.40, 2.10, 6.82), (0.09, 0.06, 0.04))
-    p.add(box((0.55, 0.025, 0.025), (0.0, 2.05, 6.80)), DARK)
     # The front axle, oscillating on its pin, and the steered wheels.
     ax = m.part("axle_front", (0.0, AXLE_Y, FRONT_Z), "front_frame")
-    ax.add(box((0.88, 0.09, 0.09), (0.0, AXLE_Y + 0.10, FRONT_Z), chamfer=0.02), FRAME_DARK)
+    ax.spec("grader.front_axle", axle_y=AXLE_Y, front_z=FRONT_Z, tread=TREAD, tyre_w=TYRE_W)
+    with tagged("grader.front_axle"):
+        ax.add(box((0.88, 0.09, 0.09), (0.0, AXLE_Y + 0.10, FRONT_Z), chamfer=0.02), FRAME_DARK)
     for s, tag in ((-1, "r"), (1, "l")):
         P.wheel(
             m,
@@ -246,70 +325,94 @@ def _front(m, p):
             lugs=18,
             lug_depth=0.045,
         )
-        p.add(
-            box((0.22, 0.02, 0.50), (s * (TREAD / 2 + 0.02), TYRE_R * 2 + 0.08, FRONT_Z)),
-            YELLOW,
-            "paint",
-        )
 
 
 def _drawbar(m):
     d = m.part("drawbar", BALL, "front_frame")
-    for s in (-1, 1):
-        d.add(
-            _rod(
-                (s * 0.12, BALL[1], BALL[2] - 0.15),
-                (s * (CIRCLE_R + 0.05), CIRCLE[1] + 0.08, CIRCLE[2]),
-                0.08,
-            ),
-            YELLOW,
-            "paint",
-        )
-    d.add(
-        box((CIRCLE_R + 0.10, 0.08, 0.10), (0.0, CIRCLE[1] + 0.08, CIRCLE[2] + 0.35)),
-        YELLOW,
-        "paint",
+    lift_end = [(s * LIFT_END[0], LIFT_END[1], LIFT_END[2]) for s in (-1, 1)]
+    shift_end = (0.70, CIRCLE[1] + 0.12, 4.05)
+    d.spec(
+        "grader.drawbar",
+        ball=BALL,
+        circle=CIRCLE,
+        circle_r=CIRCLE_R,
+        lift_end=lift_end,
+        shift_end=shift_end,
     )
-    d.add(lathe([(0.14, -0.10), (0.14, 0.10)], BALL, "z", 16), FRAME_DARK)
-    c = m.part("circle", CIRCLE, "drawbar")
-    for i in range(32):
-        a = 2 * math.pi * (i + 0.5) / 32
-        seg = box((0.05, 0.045, CIRCLE_R * math.pi / 32 + 0.005), (0.0, 0.0, 0.0)).turned(
-            g.axis_matrix((0, 1, 0), math.degrees(a) + 90)
-        )
-        c.add(
-            seg.moved(
-                (
-                    CIRCLE[0] + (CIRCLE_R - 0.05) * math.cos(a),
-                    CIRCLE[1],
-                    CIRCLE[2] + (CIRCLE_R - 0.05) * math.sin(a),
-                )
-            ),
-            FRAME_DARK,
-        )
-    for s in (-1, 1):
-        c.add(
-            _rod(
-                (s * 0.95, CIRCLE[1], CIRCLE[2] - 0.10),
-                (s * 0.95, MB_AT[1] + 0.10, MB_PROFILE[2][1] - 0.12),
-                0.06,
-            ),
+    with tagged("grader.drawbar"):
+        for s in (-1, 1):
+            d.add(
+                _rod(
+                    (s * 0.12, BALL[1], BALL[2] - 0.15),
+                    (s * (CIRCLE_R + 0.05), CIRCLE[1] + 0.08, CIRCLE[2]),
+                    0.08,
+                ),
+                YELLOW,
+                "paint",
+            )
+        d.add(
+            box((CIRCLE_R + 0.10, 0.08, 0.10), (0.0, CIRCLE[1] + 0.08, CIRCLE[2] + 0.35)),
             YELLOW,
             "paint",
         )
-    c.add(box((1.05, 0.06, 0.06), (0.0, MB_AT[1] + 0.12, MB_PROFILE[2][1] - 0.12)), FRAME_DARK)
+        d.add(lathe([(0.14, -0.10), (0.14, 0.10)], BALL, "z", 16), FRAME_DARK)
+    c = m.part("circle", CIRCLE, "drawbar")
+    ss_base = (-0.70, MB_AT[1] + 0.12, MB_PROFILE[2][1] - 0.20)
+    ss_end = (0.30, MB_AT[1] + 0.12, MB_PROFILE[2][1] - 0.20)
+    c.spec(
+        "grader.circle",
+        circle=CIRCLE,
+        circle_r=CIRCLE_R,
+        mb_at=MB_AT,
+        mb_profile=MB_PROFILE,
+        mb_w=MB_W,
+        sideshift_base=ss_base,
+    )
+    with tagged("grader.circle"):
+        for i in range(32):
+            a = 2 * math.pi * (i + 0.5) / 32
+            seg = box((0.05, 0.045, CIRCLE_R * math.pi / 32 + 0.005), (0.0, 0.0, 0.0)).turned(
+                g.axis_matrix((0, 1, 0), math.degrees(a) + 90)
+            )
+            c.add(
+                seg.moved(
+                    (
+                        CIRCLE[0] + (CIRCLE_R - 0.05) * math.cos(a),
+                        CIRCLE[1],
+                        CIRCLE[2] + (CIRCLE_R - 0.05) * math.sin(a),
+                    )
+                ),
+                FRAME_DARK,
+            )
+        for s in (-1, 1):
+            c.add(
+                _rod(
+                    (s * 0.95, CIRCLE[1], CIRCLE[2] - 0.10),
+                    (s * 0.95, MB_AT[1] + 0.10, MB_PROFILE[2][1] - 0.12),
+                    0.06,
+                ),
+                YELLOW,
+                "paint",
+            )
+        c.add(box((1.05, 0.06, 0.06), (0.0, MB_AT[1] + 0.12, MB_PROFILE[2][1] - 0.12)), FRAME_DARK)
     mb = m.part("moldboard", MB_AT, "circle")
-    face = [(z, y) for y, z in MB_PROFILE]
-    mb.add(plate(face, -MB_W / 2, MB_W / 2, 0.03), YELLOW, "paint")
-    mb.add(box((MB_W / 2 - 0.05, 0.04, 0.03), (0.0, 0.42, MB_PROFILE[3][1] - 0.06)), FRAME_DARK)
-    mb.add(box((MB_W / 2 - 0.05, 0.04, 0.03), (0.0, 0.15, MB_PROFILE[2][1] - 0.04)), FRAME_DARK)
-    mb.add(box((MB_W / 2 - 0.25, 0.07, 0.015), (0.0, 0.07, MB_PROFILE[0][1] - 0.03)), EDGE, "steel")
-    for s in (-1, 1):
+    mb.spec("grader.moldboard", mb_at=MB_AT, mb_profile=MB_PROFILE, mb_w=MB_W, sideshift_end=ss_end)
+    with tagged("grader.moldboard"):
+        face = [(z, y) for y, z in MB_PROFILE]
+        mb.add(plate(face, -MB_W / 2, MB_W / 2, 0.03), YELLOW, "paint")
+        mb.add(box((MB_W / 2 - 0.05, 0.04, 0.03), (0.0, 0.42, MB_PROFILE[3][1] - 0.06)), FRAME_DARK)
+        mb.add(box((MB_W / 2 - 0.05, 0.04, 0.03), (0.0, 0.15, MB_PROFILE[2][1] - 0.04)), FRAME_DARK)
         mb.add(
-            box((0.15, 0.10, 0.02), (s * (MB_W / 2 - 0.15), 0.10, MB_PROFILE[0][1] - 0.03)),
+            box((MB_W / 2 - 0.25, 0.07, 0.015), (0.0, 0.07, MB_PROFILE[0][1] - 0.03)),
             EDGE,
             "steel",
         )
+        for s in (-1, 1):
+            mb.add(
+                box((0.15, 0.10, 0.02), (s * (MB_W / 2 - 0.15), 0.10, MB_PROFILE[0][1] - 0.03)),
+                EDGE,
+                "steel",
+            )
     # Cylinders: blade lift pair and the circle side shift from the saddle, the moldboard's side shift.
     for s in (-1, 1):
         tag = "l" if s > 0 else "r"
@@ -331,7 +434,7 @@ def _drawbar(m):
             m,
             "shift_cyl",
             (-0.45, 1.80, 4.35),
-            (0.70, CIRCLE[1] + 0.12, 4.05),
+            shift_end,
             "front_frame",
             "drawbar",
             0.10,
@@ -343,8 +446,8 @@ def _drawbar(m):
         P.cylinder_parts(
             m,
             "sideshift_cyl",
-            (-0.70, MB_AT[1] + 0.12, MB_PROFILE[2][1] - 0.20),
-            (0.30, MB_AT[1] + 0.12, MB_PROFILE[2][1] - 0.20),
+            ss_base,
+            ss_end,
             "circle",
             "moldboard",
             0.08,

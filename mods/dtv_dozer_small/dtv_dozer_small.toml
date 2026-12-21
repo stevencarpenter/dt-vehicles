@@ -51,6 +51,8 @@ name = "cab"
 body = "hull"
 eye = [0.0, 2.23, -0.675]
 fov_deg = 72
+spring = { hz = 1.6, damping = 0.35, travel = 0.03 }
+part = "cab_seat_sprung"
 
 [[engine]]
 name = "engine"
@@ -249,6 +251,21 @@ pitch = 1.05
 file = "dtv_dozer_small.mesh"
 rig = "dtv_dozer_small_rig.toml"
 color = [0.86, 0.6, 0.04]
+coarse = "dtv_dozer_small.coarse"
+inside = ["cab_"]
+see = true
+
+[model.paint]
+blade = [0.86, 0.6, 0.04]
+cab = [0.86, 0.6, 0.04]
+cylinders = [0.86, 0.6, 0.04]
+fenders = [0.86, 0.6, 0.04]
+hood = [0.86, 0.6, 0.04]
+push_frame = [0.86, 0.6, 0.04]
+rear = [0.86, 0.6, 0.04]
+roof = [0.86, 0.6, 0.04]
+track_frames = [0.86, 0.6, 0.04]
+track_wheels = [0.86, 0.6, 0.04]
 
 [[lamp]]
 part = "hull"
@@ -290,3 +307,115 @@ aim = [0.0, 1.0, 0.0]
 [warning_light]
 part = "hull"
 at = [0.41, 2.96, -0.725]
+
+[[driver]]
+seat = "cab"
+clip = "Drive_Dozer"
+on = "cab_seat_sprung"
+hands = [{ part = "cab_lever_l", mark = "grip" }, { part = "cab_lever_r", mark = "grip" }]
+feet = [{  }, {  }]
+
+[[hose]]
+from = "hull"
+at = [-0.3575, 1.4214, 1.771]
+out = [0.0, -0.235, 0.972]
+to = "blade_lift_r_barrel"
+to_at = [0.014, 0.05, 0.1334]
+to_out = [1.0, 0.0, 0.0]
+length = 0.283
+radius = 0.0085
+
+[[hose]]
+from = "hull"
+at = [-0.3575, 1.4641, 1.8131]
+out = [0.0, -0.235, 0.972]
+to = "blade_lift_r_barrel"
+to_at = [0.0, 0.068, 0.0984]
+to_out = [0.0, 0.0, -1.0]
+length = 0.268
+radius = 0.0085
+
+[[hose]]
+from = "hull"
+at = [0.3575, 1.4214, 1.771]
+out = [0.0, -0.235, 0.972]
+to = "blade_lift_l_barrel"
+to_at = [-0.014, 0.05, 0.1334]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.283
+radius = 0.0085
+
+[[hose]]
+from = "hull"
+at = [0.3575, 1.4641, 1.8131]
+out = [0.0, -0.235, 0.972]
+to = "blade_lift_l_barrel"
+to_at = [0.0, 0.068, 0.0984]
+to_out = [0.0, 0.0, -1.0]
+length = 0.268
+radius = 0.0085
+
+[[hose]]
+from = "push_frame"
+at = [-0.9286, 0.1099, 1.7878]
+out = [-0.1143, 0.5729, 0.8116]
+to = "blade_angle_r_barrel"
+to_at = [0.014, 0.05, 0.1334]
+to_out = [1.0, 0.0, 0.0]
+length = 0.283
+radius = 0.0085
+
+[[hose]]
+from = "push_frame"
+at = [-0.928, 0.1698, 1.7837]
+out = [-0.1143, 0.5729, 0.8116]
+to = "blade_angle_r_barrel"
+to_at = [0.0, 0.068, 0.0984]
+to_out = [0.0, 0.0, -1.0]
+length = 0.268
+radius = 0.0085
+
+[[hose]]
+from = "push_frame"
+at = [0.9286, 0.1099, 1.7878]
+out = [0.1143, 0.5729, 0.8116]
+to = "blade_angle_l_barrel"
+to_at = [-0.014, 0.05, 0.1334]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.283
+radius = 0.0085
+
+[[hose]]
+from = "push_frame"
+at = [0.928, 0.1698, 1.7837]
+out = [0.1143, 0.5729, 0.8116]
+to = "blade_angle_l_barrel"
+to_at = [0.0, 0.068, 0.0984]
+to_out = [0.0, 0.0, -1.0]
+length = 0.268
+radius = 0.0085
+
+[[hose]]
+from = "push_frame"
+at = [-0.154, 0.2598, 2.4304]
+out = [-0.7592, 0.6015, 0.2485]
+to = "blade_tilt_barrel"
+to_at = [0.0126, 0.045, 0.1291]
+to_out = [1.0, 0.0, 0.0]
+length = 0.276
+radius = 0.008
+
+[[hose]]
+from = "push_frame"
+at = [-0.148, 0.3195, 2.4285]
+out = [-0.7592, 0.6015, 0.2485]
+to = "blade_tilt_barrel"
+to_at = [0.0, 0.062, 0.0941]
+to_out = [0.0, 0.0, -1.0]
+length = 0.262
+radius = 0.008
+
+[hose_look]
+radius = 0.015
+pitch = 0
+color = [0.07, 0.07, 0.075]

@@ -57,6 +57,45 @@ APRON = [
 GOOSENECK = [(-1.75, 1.45), (-2.10, 2.30), (-2.70, 2.95), (-3.70, 2.85), (-4.10, 2.40)]  # (z, y)
 CAB = dict(x0=0.20, x1=1.28, z0=-1.20, z1=0.30, y0=2.10, y1=3.60)
 HOOD = dict(z0=0.35, z1=2.95, y0=1.50, y1=2.70, hw=0.75)
+# Cylinder pins on the left (x > 0); the right's mirror them. (base, end)
+STEER_PINS = ((0.55, 1.35, -1.05), (0.42, 1.55, -2.30))
+BOWL_PINS = (
+    (ARM_X - 0.05, GOOSENECK[-1][1] - 0.05, GOOSENECK[-1][0] + 0.05),
+    (BOWL_HW + 0.12, 1.05, -4.30),
+)
+APRON_PINS = ((BOWL_HW + 0.12, SIDE_TOP - 0.10, -5.40), (BOWL_HW + 0.12, 2.30, -4.25))
+# The paint areas of the detailed model (blender/detail_scraper.py), display sRGB.
+PAINT_AREAS = {"bumper": [0.17, 0.17, 0.18], "roof": [0.93, 0.92, 0.88]}
+
+
+def _layout():
+    """The measures the Blender detail pass (blender/detail_scraper.py) builds from."""
+    return dict(
+        tyre_r=TYRE_R,
+        tyre_w=TYRE_W,
+        rim_r=RIM_R,
+        axle_y=AXLE_Y,
+        tread=TREAD,
+        front_z=FRONT_Z,
+        rear_z=REAR_Z,
+        hitch=HITCH,
+        trunnion=TRUNNION,
+        apron_hinge=APRON_HINGE,
+        ejector_at=EJECTOR_AT,
+        bowl_hw=BOWL_HW,
+        arm_x=ARM_X,
+        edge_z=EDGE_Z,
+        bowl_rear=BOWL_REAR,
+        side_top=SIDE_TOP,
+        floor=FLOOR,
+        apron=APRON,
+        gooseneck=GOOSENECK,
+        cab=CAB,
+        hood=HOOD,
+        steer_pins=STEER_PINS,
+        bowl_pins=BOWL_PINS,
+        apron_pins=APRON_PINS,
+    )
 
 
 def _beam(x, p0, p1, hw, hh):
@@ -88,8 +127,8 @@ def model():
             P.cylinder_parts(
                 m,
                 f"steer_cyl_{'l' if s > 0 else 'r'}",
-                (s * 0.55, 1.35, -1.05),
-                (s * 0.42, 1.55, -2.30),
+                (s * STEER_PINS[0][0], *STEER_PINS[0][1:]),
+                (s * STEER_PINS[1][0], *STEER_PINS[1][1:]),
                 "tractor",
                 "scraper_frame",
                 0.14,
@@ -101,260 +140,305 @@ def model():
 
 
 def _tractor(m, p):
-    h = HOOD
-    # Frame, front counterweight and bumper, the engine hood with its radiator.
-    p.add(box((0.45, 0.25, 2.30), (0.0, 1.20, 0.55)), FRAME_DARK)
-    p.add(box((1.05, 0.38, 0.20), (0.0, 1.20, 3.15), chamfer=0.04), YELLOW, "paint")
-    p.add(
-        box(
-            (h["hw"], (h["y1"] - h["y0"]) / 2, (h["z1"] - h["z0"]) / 2),
-            (0.0, (h["y0"] + h["y1"]) / 2, (h["z0"] + h["z1"]) / 2),
-            chamfer=0.06,
-        ),
-        YELLOW,
-        "paint",
-    )
-    p.add(
-        box(
-            (h["hw"] - 0.10, (h["y1"] - h["y0"]) / 2 - 0.12, 0.02),
-            (0.0, (h["y0"] + h["y1"]) / 2, h["z1"] + 0.01),
-        ),
-        DARK,
-    )
-    for i in range(12):
+    p.spec("scraper.tractor", **_layout())
+    with g.tagged("scraper.tractor"):
+        h = HOOD
+        # Frame, front counterweight and bumper, the engine hood with its radiator.
+        p.add(box((0.45, 0.25, 2.30), (0.0, 1.20, 0.55)), FRAME_DARK)
+        p.add(box((1.05, 0.38, 0.20), (0.0, 1.20, 3.15), chamfer=0.04), YELLOW, "paint")
         p.add(
             box(
-                (0.012, (h["y1"] - h["y0"]) / 2 - 0.14, 0.02),
-                (
-                    -h["hw"] + 0.18 + i * (2 * h["hw"] - 0.36) / 11,
-                    (h["y0"] + h["y1"]) / 2,
-                    h["z1"] + 0.03,
+                (h["hw"], (h["y1"] - h["y0"]) / 2, (h["z1"] - h["z0"]) / 2),
+                (0.0, (h["y0"] + h["y1"]) / 2, (h["z0"] + h["z1"]) / 2),
+                chamfer=0.06,
+            ),
+            YELLOW,
+            "paint",
+        )
+        p.add(
+            box(
+                (h["hw"] - 0.10, (h["y1"] - h["y0"]) / 2 - 0.12, 0.02),
+                (0.0, (h["y0"] + h["y1"]) / 2, h["z1"] + 0.01),
+            ),
+            DARK,
+        )
+        for i in range(12):
+            p.add(
+                box(
+                    (0.012, (h["y1"] - h["y0"]) / 2 - 0.14, 0.02),
+                    (
+                        -h["hw"] + 0.18 + i * (2 * h["hw"] - 0.36) / 11,
+                        (h["y0"] + h["y1"]) / 2,
+                        h["z1"] + 0.03,
+                    ),
                 ),
+                FRAME_DARK,
+            )
+        for s in (-1, 1):
+            for zz in (0.8, 1.5, 2.2):
+                for i in range(5):
+                    p.add(
+                        box(
+                            (0.006, 0.012, 0.25),
+                            (s * (h["hw"] + 0.006), h["y1"] - 0.25 - i * 0.08, zz),
+                        ),
+                        DARK,
+                    )
+        p.add(cylinder((-0.40, h["y1"], 1.0), (-0.40, h["y1"] + 0.70, 1.0), 0.09, 14), DARK)
+        p.add(cylinder((0.40, h["y1"], 1.4), (0.40, h["y1"] + 0.35, 1.4), 0.13, 16), DARK)
+        # Fenders over the front tyres, with their lamps.
+        for s in (-1, 1):
+            x = s * TREAD / 2
+            p.add(
+                side_prism(
+                    [
+                        (-1.20, 2.05),
+                        (-0.95, 2.25),
+                        (0.95, 2.25),
+                        (1.30, 1.95),
+                        (1.30, 1.85),
+                        (-1.20, 1.95),
+                    ],
+                    x - TYRE_W / 2 - 0.06,
+                    x + TYRE_W / 2 + 0.06,
+                ),
+                YELLOW,
+                "paint",
+            )
+            P.lamp_box(p, (s * 0.55, h["y1"] - 0.15, h["z1"] + 0.04), (0.09, 0.06, 0.03))
+            P.wheel(
+                m,
+                f"wheel_f{'l' if s > 0 else 'r'}",
+                (x, AXLE_Y, FRONT_Z),
+                s,
+                TYRE_R,
+                TYRE_W,
+                RIM_R,
+                parent="tractor",
+                lugs=20,
+                lug_depth=0.06,
+            )
+        p.add(
+            cylinder(
+                (-TREAD / 2 + 0.3, AXLE_Y, FRONT_Z), (TREAD / 2 - 0.3, AXLE_Y, FRONT_Z), 0.16, 16
             ),
             FRAME_DARK,
         )
-    for s in (-1, 1):
-        for zz in (0.8, 1.5, 2.2):
-            for i in range(5):
-                p.add(
-                    box(
-                        (0.006, 0.012, 0.25), (s * (h["hw"] + 0.006), h["y1"] - 0.25 - i * 0.08, zz)
-                    ),
-                    DARK,
-                )
-    p.add(cylinder((-0.40, h["y1"], 1.0), (-0.40, h["y1"] + 0.70, 1.0), 0.09, 14), DARK)
-    p.add(cylinder((0.40, h["y1"], 1.4), (0.40, h["y1"] + 0.35, 1.4), 0.13, 16), DARK)
-    # Fenders over the front tyres, with their lamps.
-    for s in (-1, 1):
-        x = s * TREAD / 2
-        p.add(
-            side_prism(
-                [
-                    (-1.20, 2.05),
-                    (-0.95, 2.25),
-                    (0.95, 2.25),
-                    (1.30, 1.95),
-                    (1.30, 1.85),
-                    (-1.20, 1.95),
-                ],
-                x - TYRE_W / 2 - 0.06,
-                x + TYRE_W / 2 + 0.06,
-            ),
+        p.add(lathe([(0.42, -0.40), (0.42, 0.40)], (0.0, AXLE_Y, FRONT_Z), "x", 24), FRAME_DARK)
+        # The cab on the left, behind the engine over the axle; tanks on the right.
+        c = CAB
+        cx, hw = (c["x0"] + c["x1"]) / 2, (c["x1"] - c["x0"]) / 2
+        P.rops_cab(
+            p,
+            c["z0"],
+            c["z1"],
+            c["y0"],
+            c["y1"],
+            hw,
             YELLOW,
-            "paint",
+            front_rake=0.08,
+            dx=cx,
+            controls="wheel",
         )
-        P.lamp_box(p, (s * 0.55, h["y1"] - 0.15, h["z1"] + 0.04), (0.09, 0.06, 0.03))
-        P.wheel(
-            m,
-            f"wheel_f{'l' if s > 0 else 'r'}",
-            (x, AXLE_Y, FRONT_Z),
-            s,
-            TYRE_R,
-            TYRE_W,
-            RIM_R,
-            parent="tractor",
-            lugs=20,
-            lug_depth=0.06,
+        p.add(box((1.30, 0.08, 1.10), (0.0, 2.04, -0.40)), YELLOW, "paint")
+        p.add(box((0.55, 0.45, 0.70), (-0.75, 2.55, -0.40), chamfer=0.04), YELLOW, "paint")
+        P.handrail(
+            p,
+            [(-1.28, 2.12, -1.40), (-1.28, 2.90, -1.40), (-1.28, 2.90, 0.50), (-1.28, 2.12, 0.50)],
+            colour=DARK,
         )
-    p.add(
-        cylinder((-TREAD / 2 + 0.3, AXLE_Y, FRONT_Z), (TREAD / 2 - 0.3, AXLE_Y, FRONT_Z), 0.16, 16),
-        FRAME_DARK,
-    )
-    p.add(lathe([(0.42, -0.40), (0.42, 0.40)], (0.0, AXLE_Y, FRONT_Z), "x", 24), FRAME_DARK)
-    # The cab on the left, behind the engine over the axle; tanks on the right.
-    c = CAB
-    cx, hw = (c["x0"] + c["x1"]) / 2, (c["x1"] - c["x0"]) / 2
-    tmp = g.Part("tmp", (0.0, 0.0, 0.0), None)
-    P.rops_cab(tmp, c["z0"], c["z1"], c["y0"], c["y1"], hw, YELLOW, front_rake=0.08)
-    for (slot, area), lst in tmp.prims.items():
-        for mesh, col in lst:
-            p.add(mesh.moved((cx, 0.0, 0.0)), col, slot, area)
-    p.add(box((1.30, 0.08, 1.10), (0.0, 2.04, -0.40)), YELLOW, "paint")
-    p.add(box((0.55, 0.45, 0.70), (-0.75, 2.55, -0.40), chamfer=0.04), YELLOW, "paint")
-    P.handrail(
-        p,
-        [(-1.28, 2.12, -1.40), (-1.28, 2.90, -1.40), (-1.28, 2.90, 0.50), (-1.28, 2.12, 0.50)],
-        colour=DARK,
-    )
-    P.handrail(p, [(1.32, 2.12, -1.40), (1.32, 2.90, -1.40)], colour=DARK)
-    P.ladder(p, 1.36, -0.20, 0.50, 2.05, half_w=0.20, rungs=5, facing=1)
-    P.mirror(p, (1.28, 3.20, 0.25), (1.55, 3.05, 0.45))
-    P.mirror(p, (-1.25, 2.40, 0.25), (-1.55, 2.80, 0.55))
-    P.beacon(p, (cx, c["y1"] + 0.06, (c["z0"] + c["z1"]) / 2))
-    P.lamp_box(p, (cx, c["y1"] + 0.08, c["z1"] + 0.02), (0.08, 0.05, 0.04))
-    # The hitch's kingpin housing.
-    p.add(box((0.50, 0.40, 0.25), (0.0, 1.35, -1.55)), FRAME_DARK)
+        P.handrail(p, [(1.32, 2.12, -1.40), (1.32, 2.90, -1.40)], colour=DARK)
+        P.ladder(p, 1.36, -1.30, 0.50, 2.05, half_w=0.20, rungs=5, facing=1)
+        P.mirror(p, (1.28, 3.20, 0.25), (1.55, 3.05, 0.45))
+        P.mirror(p, (-1.25, 2.40, 0.25), (-1.55, 2.80, 0.55))
+        P.beacon(p, (cx, c["y1"] + 0.06, (c["z0"] + c["z1"]) / 2))
+        P.lamp_box(p, (cx, c["y1"] + 0.08, c["z1"] + 0.02), (0.08, 0.05, 0.04))
+        # The hitch's kingpin housing.
+        p.add(box((0.50, 0.40, 0.25), (0.0, 1.35, -1.55)), FRAME_DARK)
 
 
 def _frame(m, p):
-    # The gooseneck, from the hitch up over the bowl's front to the yoke.
-    for i in range(len(GOOSENECK) - 1):
-        p.add(_beam(0.0, GOOSENECK[i], GOOSENECK[i + 1], 0.35, 0.28), YELLOW, "paint")
-    for z, y in GOOSENECK[1:-1]:
-        p.add(lathe([(0.28, -0.35), (0.28, 0.35)], (0.0, y, z), "x", 20), YELLOW, "paint")
-    yz, yy = GOOSENECK[-1]
-    p.add(box((ARM_X + 0.10, 0.22, 0.25), (0.0, yy, yz), chamfer=0.03), YELLOW, "paint")
-    # Draft arms down the bowl's outsides to the trunnions.
-    for s in (-1, 1):
-        x = s * ARM_X
+    p.spec("scraper.gooseneck", **_layout())
+    p.spec("scraper.rear", **_layout())
+    with g.tagged("scraper.gooseneck"):
+        # The gooseneck, from the hitch up over the bowl's front to the yoke.
+        for i in range(len(GOOSENECK) - 1):
+            p.add(_beam(0.0, GOOSENECK[i], GOOSENECK[i + 1], 0.35, 0.28), YELLOW, "paint")
+        for z, y in GOOSENECK[1:-1]:
+            p.add(lathe([(0.28, -0.35), (0.28, 0.35)], (0.0, y, z), "x", 20), YELLOW, "paint")
+        yz, yy = GOOSENECK[-1]
+        p.add(box((ARM_X + 0.10, 0.22, 0.25), (0.0, yy, yz), chamfer=0.03), YELLOW, "paint")
+    with g.tagged("scraper.rear"):
+        # Draft arms down the bowl's outsides to the trunnions.
+        for s in (-1, 1):
+            x = s * ARM_X
+            p.add(
+                _beam(x, (yz, yy), (TRUNNION[2] + 0.2, TRUNNION[1] + 0.1), 0.09, 0.18),
+                YELLOW,
+                "paint",
+            )
+            p.add(
+                lathe([(0.16, -0.12), (0.16, 0.12)], (x, TRUNNION[1], TRUNNION[2]), "x", 18),
+                FRAME_DARK,
+            )
+            # Rear frame from the trunnion back over the rear wheels.
+            p.add(
+                _beam(x, (TRUNNION[2], TRUNNION[1] + 0.25), (REAR_Z + 0.2, 1.75), 0.09, 0.16),
+                YELLOW,
+                "paint",
+            )
+            P.wheel(
+                m,
+                f"wheel_r{'l' if s > 0 else 'r'}",
+                (s * TREAD / 2, AXLE_Y, REAR_Z),
+                s,
+                TYRE_R,
+                TYRE_W,
+                RIM_R,
+                parent="scraper_frame",
+                lugs=20,
+                lug_depth=0.06,
+            )
+            p.add(
+                side_prism(
+                    [
+                        (REAR_Z - 1.15, 2.05),
+                        (REAR_Z - 0.95, 2.25),
+                        (REAR_Z + 0.95, 2.25),
+                        (REAR_Z + 1.15, 2.05),
+                        (REAR_Z + 1.15, 1.95),
+                        (REAR_Z - 1.15, 1.95),
+                    ],
+                    s * TREAD / 2 - TYRE_W / 2 - 0.06,
+                    s * TREAD / 2 + TYRE_W / 2 + 0.06,
+                ),
+                YELLOW,
+                "paint",
+            )
+        p.add(box((ARM_X + 0.05, 0.20, 0.20), (0.0, 1.70, REAR_Z + 0.25)), YELLOW, "paint")
         p.add(
-            _beam(x, (yz, yy), (TRUNNION[2] + 0.2, TRUNNION[1] + 0.1), 0.09, 0.18), YELLOW, "paint"
-        )
-        p.add(
-            lathe([(0.16, -0.12), (0.16, 0.12)], (x, TRUNNION[1], TRUNNION[2]), "x", 18), FRAME_DARK
-        )
-        # Rear frame from the trunnion back over the rear wheels.
-        p.add(
-            _beam(x, (TRUNNION[2], TRUNNION[1] + 0.25), (REAR_Z + 0.2, 1.75), 0.09, 0.16),
-            YELLOW,
-            "paint",
-        )
-        P.wheel(
-            m,
-            f"wheel_r{'l' if s > 0 else 'r'}",
-            (s * TREAD / 2, AXLE_Y, REAR_Z),
-            s,
-            TYRE_R,
-            TYRE_W,
-            RIM_R,
-            parent="scraper_frame",
-            lugs=20,
-            lug_depth=0.06,
-        )
-        p.add(
-            side_prism(
-                [
-                    (REAR_Z - 1.15, 2.05),
-                    (REAR_Z - 0.95, 2.25),
-                    (REAR_Z + 0.95, 2.25),
-                    (REAR_Z + 1.15, 2.05),
-                    (REAR_Z + 1.15, 1.95),
-                    (REAR_Z - 1.15, 1.95),
-                ],
-                s * TREAD / 2 - TYRE_W / 2 - 0.06,
-                s * TREAD / 2 + TYRE_W / 2 + 0.06,
+            cylinder(
+                (-TREAD / 2 + 0.3, AXLE_Y, REAR_Z), (TREAD / 2 - 0.3, AXLE_Y, REAR_Z), 0.15, 16
             ),
-            YELLOW,
-            "paint",
+            FRAME_DARK,
         )
-    p.add(box((ARM_X + 0.05, 0.20, 0.20), (0.0, 1.70, REAR_Z + 0.25)), YELLOW, "paint")
-    p.add(
-        cylinder((-TREAD / 2 + 0.3, AXLE_Y, REAR_Z), (TREAD / 2 - 0.3, AXLE_Y, REAR_Z), 0.15, 16),
-        FRAME_DARK,
-    )
-    # The rear push block, and the tail lamps beside it.
-    p.add(box((0.55, 0.30, 0.45), (0.0, 1.30, REAR_Z - 0.75), chamfer=0.04), FRAME_DARK)
-    p.add(box((0.60, 0.33, 0.05), (0.0, 1.30, REAR_Z - 1.22)), DARK)
-    for s in (-1, 1):
-        P.lamp_box(
-            p, (s * 0.95, 1.85, REAR_Z - 0.25), (0.08, 0.06, 0.02), lens=P.RED_LAMP, aim=(0, 0, -1)
-        )
+        # The rear push block, and the tail lamps beside it.
+        p.add(box((0.55, 0.30, 0.45), (0.0, 1.30, REAR_Z - 0.75), chamfer=0.04), FRAME_DARK)
+        p.add(box((0.60, 0.33, 0.05), (0.0, 1.30, REAR_Z - 1.22)), DARK)
+        for s in (-1, 1):
+            P.lamp_box(
+                p,
+                (s * 0.95, 1.85, REAR_Z - 0.25),
+                (0.08, 0.06, 0.02),
+                lens=P.RED_LAMP,
+                aim=(0, 0, -1),
+            )
 
 
 def _bowl(m):
     b = m.part("bowl", TRUNNION, "scraper_frame")
-    # Floor and cutting edge.
-    b.add(plate(list(reversed(FLOOR)), -BOWL_HW, BOWL_HW, 0.05), YELLOW, "paint")
-    b.add(box((BOWL_HW, 0.03, 0.10), (0.0, 0.05, EDGE_Z - 0.04)), EDGE, "steel")
-    for s in (-1, 1):
-        x = s * (BOWL_HW + 0.03)
-        b.add(
-            side_prism(
-                [
-                    (EDGE_Z, 0.0),
-                    (EDGE_Z - 0.15, 1.30),
-                    (-4.55, SIDE_TOP),
-                    (BOWL_REAR, SIDE_TOP),
-                    (BOWL_REAR, 0.38),
-                    (-4.25, 0.25),
-                ],
-                x - 0.03,
-                x + 0.03,
-            ),
-            YELLOW,
-            "paint",
-        )
-        b.add(
-            box(
-                (0.06, 0.06, (EDGE_Z - BOWL_REAR) / 2 - 0.5),
-                (x, SIDE_TOP, (EDGE_Z + BOWL_REAR) / 2 - 0.4),
-            ),
-            YELLOW,
-            "paint",
-        )
-        for zz in (-5.2, -6.2, -7.2):
-            b.add(box((0.04, 0.85, 0.06), (x + s * 0.06, 1.15, zz)), YELLOW, "paint")
-        b.add(
-            lathe(
-                [(0.15, -0.08), (0.15, 0.08)],
-                (s * (ARM_X - 0.17), TRUNNION[1], TRUNNION[2]),
-                "x",
-                16,
-            ),
-            FRAME_DARK,
-        )
-        b.add(box((0.10, 0.10, 0.10), (s * (BOWL_HW + 0.12), TRUNNION[1], TRUNNION[2])), FRAME_DARK)
-    b.add(box((BOWL_HW + 0.06, 0.06, 0.06), (0.0, SIDE_TOP, BOWL_REAR + 0.03)), YELLOW, "paint")
-    # The apron, hung from the bowl's side tops, closing the bowl's mouth.
-    a = m.part("apron", APRON_HINGE, "bowl")
-    a.add(plate([(z, y) for y, z in APRON], -BOWL_HW + 0.03, BOWL_HW - 0.03, 0.04), YELLOW, "paint")
-    for s in (-1, 1):
-        x = s * (BOWL_HW + 0.12)
+    b.spec("scraper.bowl", **_layout())
+    with g.tagged("scraper.bowl"):
+        # Floor and cutting edge.
+        b.add(plate(list(reversed(FLOOR)), -BOWL_HW, BOWL_HW, 0.05), YELLOW, "paint")
+        b.add(box((BOWL_HW, 0.03, 0.10), (0.0, 0.05, EDGE_Z - 0.04)), EDGE, "steel")
+        for s in (-1, 1):
+            x = s * (BOWL_HW + 0.03)
+            b.add(
+                side_prism(
+                    [
+                        (EDGE_Z, 0.0),
+                        (EDGE_Z - 0.15, 1.30),
+                        (-4.55, SIDE_TOP),
+                        (BOWL_REAR, SIDE_TOP),
+                        (BOWL_REAR, 0.38),
+                        (-4.25, 0.25),
+                    ],
+                    x - 0.03,
+                    x + 0.03,
+                ),
+                YELLOW,
+                "paint",
+            )
+            b.add(
+                box(
+                    (0.06, 0.06, (EDGE_Z - BOWL_REAR) / 2 - 0.5),
+                    (x, SIDE_TOP, (EDGE_Z + BOWL_REAR) / 2 - 0.4),
+                ),
+                YELLOW,
+                "paint",
+            )
+            for zz in (-5.2, -6.2, -7.2):
+                b.add(box((0.04, 0.85, 0.06), (x + s * 0.06, 1.15, zz)), YELLOW, "paint")
+            b.add(
+                lathe(
+                    [(0.15, -0.08), (0.15, 0.08)],
+                    (s * (ARM_X - 0.17), TRUNNION[1], TRUNNION[2]),
+                    "x",
+                    16,
+                ),
+                FRAME_DARK,
+            )
+            b.add(
+                box((0.10, 0.10, 0.10), (s * (BOWL_HW + 0.12), TRUNNION[1], TRUNNION[2])),
+                FRAME_DARK,
+            )
+        b.add(box((BOWL_HW + 0.06, 0.06, 0.06), (0.0, SIDE_TOP, BOWL_REAR + 0.03)), YELLOW, "paint")
+    with g.tagged("scraper.apron"):
+        # The apron, hung from the bowl's side tops, closing the bowl's mouth.
+        a = m.part("apron", APRON_HINGE, "bowl")
+        a.spec("scraper.apron", **_layout())
         a.add(
-            _beam(
-                x, (APRON_HINGE[2], APRON_HINGE[1]), (APRON[3][1] - 0.05, APRON[3][0]), 0.05, 0.10
-            ),
+            plate([(z, y) for y, z in APRON], -BOWL_HW + 0.03, BOWL_HW - 0.03, 0.04),
             YELLOW,
             "paint",
         )
-        a.add(
-            box((0.10, 0.06, 0.06), (s * (BOWL_HW + 0.06), APRON[3][0], APRON[3][1] - 0.05)),
-            YELLOW,
-            "paint",
-        )
-    # The ejector: a plate at the bowl's back, slid forward to push the load out.
-    e = m.part("ejector", EJECTOR_AT, "bowl")
-    e.add(box((BOWL_HW - 0.03, 0.78, 0.03), EJECTOR_AT), YELLOW, "paint")
-    for i in range(4):
-        e.add(
-            box(
-                (0.03, 0.70, 0.10),
-                (-BOWL_HW + 0.4 + i * (2 * BOWL_HW - 0.8) / 3, EJECTOR_AT[1], EJECTOR_AT[2] - 0.10),
-            ),
-            YELLOW,
-            "paint",
-        )
-    e.add(box((0.25, 0.25, 0.15), (0.0, EJECTOR_AT[1], EJECTOR_AT[2] - 0.15)), FRAME_DARK)
+        for s in (-1, 1):
+            x = s * (BOWL_HW + 0.12)
+            a.add(
+                _beam(
+                    x,
+                    (APRON_HINGE[2], APRON_HINGE[1]),
+                    (APRON[3][1] - 0.05, APRON[3][0]),
+                    0.05,
+                    0.10,
+                ),
+                YELLOW,
+                "paint",
+            )
+            a.add(
+                box((0.10, 0.06, 0.06), (s * (BOWL_HW + 0.06), APRON[3][0], APRON[3][1] - 0.05)),
+                YELLOW,
+                "paint",
+            )
+    with g.tagged("scraper.ejector"):
+        # The ejector: a plate at the bowl's back, slid forward to push the load out.
+        e = m.part("ejector", EJECTOR_AT, "bowl")
+        e.spec("scraper.ejector", **_layout())
+        e.add(box((BOWL_HW - 0.03, 0.78, 0.03), EJECTOR_AT), YELLOW, "paint")
+        for i in range(4):
+            e.add(
+                box(
+                    (0.03, 0.70, 0.10),
+                    (
+                        -BOWL_HW + 0.4 + i * (2 * BOWL_HW - 0.8) / 3,
+                        EJECTOR_AT[1],
+                        EJECTOR_AT[2] - 0.10,
+                    ),
+                ),
+                YELLOW,
+                "paint",
+            )
+        e.add(box((0.25, 0.25, 0.15), (0.0, EJECTOR_AT[1], EJECTOR_AT[2] - 0.15)), FRAME_DARK)
     # Cylinders: bowl lift from the yoke, apron from the bowl's sides.
-    yz, yy = GOOSENECK[-1]
     for s in (-1, 1):
         tag = "l" if s > 0 else "r"
         _CYL.append(
             P.cylinder_parts(
                 m,
                 f"bowl_cyl_{tag}",
-                (s * (ARM_X - 0.05), yy - 0.05, yz + 0.05),
-                (s * (BOWL_HW + 0.12), 1.05, -4.30),
+                (s * BOWL_PINS[0][0], *BOWL_PINS[0][1:]),
+                (s * BOWL_PINS[1][0], *BOWL_PINS[1][1:]),
                 "scraper_frame",
                 "bowl",
                 0.16,
@@ -366,8 +450,8 @@ def _bowl(m):
             P.cylinder_parts(
                 m,
                 f"apron_cyl_{tag}",
-                (s * (BOWL_HW + 0.12), SIDE_TOP - 0.10, -5.40),
-                (s * (BOWL_HW + 0.12), 2.30, -4.25),
+                (s * APRON_PINS[0][0], *APRON_PINS[0][1:]),
+                (s * APRON_PINS[1][0], *APRON_PINS[1][1:]),
                 "bowl",
                 "apron",
                 0.11,
@@ -378,6 +462,7 @@ def _bowl(m):
 
 
 def item():
+    yz, yy = GOOSENECK[-1]
     yz, yy = GOOSENECK[-1]
     goose = []
     for i in range(len(GOOSENECK) - 1):

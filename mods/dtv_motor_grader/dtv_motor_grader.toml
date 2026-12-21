@@ -91,6 +91,8 @@ name = "cab"
 body = "rear_frame"
 eye = [0.0, 2.7, 1.3]
 fov_deg = 75
+spring = { hz = 1.6, damping = 0.35, travel = 0.03 }
+part = "cab_seat_sprung"
 
 [[engine]]
 name = "engine"
@@ -371,6 +373,14 @@ file = "dtv_motor_grader.mesh"
 rig = "dtv_motor_grader_rig.toml"
 color = [0.86, 0.6, 0.04]
 frames = [{ body = "rear_frame", at = [0.0, 0.0, 0.0] }, { body = "front_frame", at = [0.0, 0.0, 0.0] }]
+coarse = "dtv_motor_grader.coarse"
+inside = ["cab_"]
+see = true
+
+[model.paint]
+cab = [0.86, 0.6, 0.04]
+cylinders = [0.86, 0.6, 0.04]
+roof = [0.86, 0.6, 0.04]
 
 [[lamp]]
 part = "front_frame"
@@ -418,3 +428,135 @@ aim = [0.0, 1.0, 0.0]
 [warning_light]
 part = "rear_frame"
 at = [0.0, 3.44, 1.275]
+
+[[driver]]
+seat = "cab"
+clip = "Drive_Dozer"
+on = "cab_seat_sprung"
+hands = [{ part = "cab_lever_l", mark = "grip" }, { part = "cab_lever_r", mark = "grip" }]
+feet = [{  }, {  }]
+
+[[hose]]
+from = "front_frame"
+at = [-0.4353, 1.0598, 1.8606]
+out = [-0.6229, -0.6434, -0.4449]
+to = "lift_cyl_r_barrel"
+to_at = [-0.0168, 0.06, 0.1421]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.297
+radius = 0.0102
+
+[[hose]]
+from = "front_frame"
+at = [-0.4815, 1.0793, 1.8277]
+out = [-0.6229, -0.6434, -0.4449]
+to = "lift_cyl_r_barrel"
+to_at = [0.0, 0.08, 0.1071]
+to_out = [0.0, 0.0, -1.0]
+length = 0.282
+radius = 0.0102
+
+[[hose]]
+from = "front_frame"
+at = [0.4353, 1.0598, 1.8606]
+out = [0.6229, -0.6434, -0.4449]
+to = "lift_cyl_l_barrel"
+to_at = [0.0168, 0.06, 0.1421]
+to_out = [1.0, 0.0, 0.0]
+length = 0.297
+radius = 0.0102
+
+[[hose]]
+from = "front_frame"
+at = [0.4815, 1.0793, 1.8277]
+out = [0.6229, -0.6434, -0.4449]
+to = "lift_cyl_l_barrel"
+to_at = [0.0, 0.08, 0.1071]
+to_out = [0.0, 0.0, -1.0]
+length = 0.282
+radius = 0.0102
+
+[[hose]]
+from = "front_frame"
+at = [-0.3947, 0.8224, 2.3828]
+out = [0.9506, -0.1868, -0.248]
+to = "shift_cyl_barrel"
+to_at = [-0.014, 0.05, 0.1334]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.283
+radius = 0.0085
+
+[[hose]]
+from = "front_frame"
+at = [-0.3561, 0.8672, 2.3728]
+out = [0.9506, -0.1868, -0.248]
+to = "shift_cyl_barrel"
+to_at = [0.0, 0.068, 0.0984]
+to_out = [0.0, 0.0, -1.0]
+length = 0.268
+radius = 0.0085
+
+[[hose]]
+from = "circle"
+at = [-0.7, -0.17, -0.614]
+out = [0.8575, 0.5145, 0.0]
+to = "sideshift_cyl_barrel"
+to_at = [0.0112, 0.04, 0.1247]
+to_out = [1.0, 0.0, 0.0]
+length = 0.269
+radius = 0.008
+
+[[hose]]
+from = "circle"
+at = [-0.7, -0.11, -0.614]
+out = [0.8575, 0.5145, 0.0]
+to = "sideshift_cyl_barrel"
+to_at = [0.0, 0.056, 0.0897]
+to_out = [0.0, 0.0, -1.0]
+length = 0.256
+radius = 0.008
+
+[[hose]]
+from = "rear_frame"
+at = [-0.3089, 1.1297, 1.5296]
+out = [0.0893, 0.6265, 0.7742]
+to = "artic_cyl_r_barrel"
+to_at = [0.014, 0.05, 0.1334]
+to_out = [1.0, 0.0, 0.0]
+length = 0.283
+radius = 0.0085
+
+[[hose]]
+from = "rear_frame"
+at = [-0.3098, 1.1892, 1.5215]
+out = [0.0893, 0.6265, 0.7742]
+to = "artic_cyl_r_barrel"
+to_at = [0.0, 0.068, 0.0984]
+to_out = [0.0, 0.0, -1.0]
+length = 0.268
+radius = 0.0085
+
+[[hose]]
+from = "rear_frame"
+at = [0.3089, 1.1297, 1.5296]
+out = [-0.0893, 0.6265, 0.7742]
+to = "artic_cyl_l_barrel"
+to_at = [-0.014, 0.05, 0.1334]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.283
+radius = 0.0085
+
+[[hose]]
+from = "rear_frame"
+at = [0.3098, 1.1892, 1.5215]
+out = [-0.0893, 0.6265, 0.7742]
+to = "artic_cyl_l_barrel"
+to_at = [0.0, 0.068, 0.0984]
+to_out = [0.0, 0.0, -1.0]
+length = 0.268
+radius = 0.0085
+
+[hose_look]
+radius = 0.015
+pitch = 0
+color = [0.07, 0.07, 0.075]

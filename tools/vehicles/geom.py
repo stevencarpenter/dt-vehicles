@@ -523,17 +523,42 @@ def rim(center, rim_radius, width, side, segs=32):
 
 
 # ---------------------------------------------------------------------------------------- model
+_TAGS: list[str] = []
+
+
+class tagged:
+    """Mark every mesh added inside the block with a tag. The Blender detail pass finds the
+    tagged meshes, and can replace them with a detailed part (see blender/finish.py)."""
+
+    def __init__(self, tag):
+        self.tag = tag
+
+    def __enter__(self):
+        _TAGS.append(self.tag)
+        return self
+
+    def __exit__(self, *exc):
+        _TAGS.pop()
+
+
 class Part:
     def __init__(self, name, pivot, parent, rot=None):
         assert len(name.encode()) <= 31, f"part name {name!r} is over 31 bytes"
         self.name, self.pivot, self.parent = name, tuple(pivot), parent
         self.rot = rot  # None, or a rotation matrix: the part's frame in the item's
-        self.prims = {}  # (slot, area or None) -> list of (Mesh, colour)
+        self.model: Model | None = None  # the Model the part belongs to, None for a loose part
+        self.prims = {}  # (slot, area or None, tag or None) -> list of (Mesh, colour)
 
-    def add(self, mesh, colour, slot="baked", area=None):
+    def add(self, mesh, colour, slot="baked", area=None, tag=None):
         assert slot in SLOTS, slot
-        self.prims.setdefault((slot, area), []).append((mesh, colour))
+        tag = tag or (_TAGS[-1] if _TAGS else None)
+        self.prims.setdefault((slot, area, tag), []).append((mesh, colour))
         return self
+
+    def spec(self, kind, **params):
+        """Ask the Blender detail pass for a detailed part of this kind on this part."""
+        if self.model is not None:
+            self.model.spec(kind, self.name, **params)
 
     def tri_count(self):
         return sum(len(m.tris) for ms in self.prims.values() for m, _ in ms)
@@ -543,11 +568,18 @@ class Model:
     def __init__(self, name):
         self.name = name
         self.parts = {}
+        self.specs = []  # detailed parts for the Blender pass to build: {"kind", "part", ...}
+
+    def spec(self, kind, part, **params):
+        """Ask the Blender detail pass for a detailed part of this kind on a part of the model.
+        Points and lengths are in the item's frame, as everywhere in the generators."""
+        self.specs.append({"kind": kind, "part": part, **params})
 
     def part(self, name, pivot=(0.0, 0.0, 0.0), parent=None, rot=None):
         assert name not in self.parts, f"part {name} twice"
         assert parent is None or parent in self.parts, f"parent {parent} of {name} not made yet"
         p = Part(name, pivot, parent, rot)
+        p.model = self
         self.parts[name] = p
         return p
 

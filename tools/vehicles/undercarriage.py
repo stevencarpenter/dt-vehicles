@@ -112,13 +112,58 @@ def _hull2(pts):
 
 
 def build(
-    model, t, hull_part="body", frame_points=None, roller_guard=True, sprocket_teeth=22, prefix="uc"
+    model,
+    t,
+    hull_part="body",
+    frame_points=None,
+    roller_guard=True,
+    sprocket_teeth=22,
+    prefix="uc",
+    style="single",
 ):
     """Add both sides' frames, wheels and shoes to the model. Returns the rig rows (path, track,
-    wheel) and the loop's length."""
+    wheel) and the loop's length. style names the shoe the Blender pass builds: "single" grouser,
+    "triple" grouser or "rubber" pad."""
     loop, L = t.loop()
     n = max(8, round(L / t.pitch))
     pitch = L / n
+    body = model[hull_part]
+    body.spec(
+        "track",
+        prefix=prefix,
+        x=t.x,
+        shoe_w=t.shoe_w,
+        pitch=pitch,
+        shoe_t=t.shoe_t,
+        grouser=t.grouser,
+        sprocket=t.sprocket,
+        idler=t.idler,
+        rollers=t.rollers,
+        carriers=t.carriers,
+        teeth=sprocket_teeth,
+        shoes=n,
+        style=style,
+        roller_guard=roller_guard,
+        frame_points=frame_points,
+        frame_colour=t.frame_colour,
+        shoe_colour=t.shoe_colour,
+        wheel_colour=t.wheel_colour,
+    )
+    with g.tagged("track"):
+        rig_track, rig_wheel = _blockout(
+            model, t, hull_part, frame_points, roller_guard, sprocket_teeth, prefix, loop, n, pitch
+        )
+    rig = {
+        "path": {"points": [[round(z, 5), round(y, 5)] for z, y in loop]},
+        "track": rig_track,
+        "wheel": rig_wheel,
+    }
+    return rig, L, n, pitch
+
+
+def _blockout(
+    model, t, hull_part, frame_points, roller_guard, sprocket_teeth, prefix, loop, n, pitch
+):
     body = model[hull_part]
     rig_track, rig_wheel = [], []
     for side in (1, -1):
@@ -235,9 +280,4 @@ def build(
             )
             sp.add(mesh.turned(rot).moved((x, py, pz)), t.shoe_colour)
             rig_track.append({"node": name, "side": side, "phase_m": round(s, 5)})
-    rig = {
-        "path": {"points": [[round(z, 5), round(y, 5)] for z, y in loop]},
-        "track": rig_track,
-        "wheel": rig_wheel,
-    }
-    return rig, L, n, pitch
+    return rig_track, rig_wheel

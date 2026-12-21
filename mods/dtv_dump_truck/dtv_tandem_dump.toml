@@ -307,6 +307,11 @@ file = "dtv_tandem_dump.mesh"
 rig = "dtv_tandem_dump_rig.toml"
 color = [0.64, 0.07, 0.1]
 frames = [{ body = "chassis", at = [0.0, 0.0, 0.0] }, { tailgate = "gate" }, { body = "chassis", at = [0.0, 1.15, 0.8] }, { body = "bed", at = [0.0, 1.9, 0.92] }]
+coarse = "dtv_tandem_dump.coarse"
+
+[model.paint]
+cab = [0.64, 0.07, 0.1]
+dump_body = [0.66, 0.67, 0.66]
 
 [[lamp]]
 part = "body"

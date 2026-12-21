@@ -7,6 +7,7 @@ meshes to a part of the model. Colours are sRGB hex.
 import math
 
 from geom import (
+    Part,
     add,
     block,
     box,
@@ -21,6 +22,7 @@ from geom import (
     rail,
     rim,
     sub,
+    tagged,
     tyre,
 )
 
@@ -51,10 +53,59 @@ def wheel(
     rim_colour="#c9c9c4",
     hub_colour=DARK_STEEL,
     dual_gap=0.03,
+    style="earthmover",
 ):
     """A road wheel part: tyre (or a dual pair), rim and hub, its pivot at the wheel's centre.
-    side is +1 for a left wheel (dish facing +x), -1 for a right one."""
+    side is +1 for a left wheel (dish facing +x), -1 for a right one. style names the tread the
+    Blender pass cuts: "earthmover", "traction", "steer" or "drive"."""
     p = model.part(name, center, parent)
+    p.spec(
+        "wheel",
+        center=center,
+        side=side,
+        radius=radius,
+        width=width,
+        rim_radius=rim_radius,
+        dual=dual,
+        dual_gap=dual_gap,
+        lugs=lugs,
+        lug_depth=lug_depth,
+        rim_colour=rim_colour,
+        hub_colour=hub_colour,
+        style=style,
+    )
+    with tagged("wheel"):
+        _wheel_blockout(
+            p,
+            center,
+            side,
+            radius,
+            width,
+            rim_radius,
+            dual,
+            lugs,
+            lug_depth,
+            rim_colour,
+            hub_colour,
+            dual_gap,
+        )
+    return p
+
+
+def _wheel_blockout(
+    p,
+    center,
+    side,
+    radius,
+    width,
+    rim_radius,
+    dual,
+    lugs,
+    lug_depth,
+    rim_colour,
+    hub_colour,
+    dual_gap,
+):
     cx, cy, cz = center
     tyres = [cx]
     tw = width
@@ -108,14 +159,17 @@ def lamp_round(part, center, aim, r=0.09, depth=0.06, lens=LAMP, slot="lamp", bo
     """A round lamp: a housing and a lens facing aim."""
     aim = norm(aim)
     back = sub(center, mul(aim, depth))
-    part.add(cylinder(back, center, r * 1.12, 16, smooth=False), body)
-    part.add(cylinder(center, add(center, mul(aim, 0.012)), r, 16, smooth=True), lens, slot)
+    part.spec(
+        "lamp_round", center=center, aim=aim, r=r, depth=depth, lens=lens, slot=slot, body=body
+    )
+    with tagged("lamp_round"):
+        part.add(cylinder(back, center, r * 1.12, 16, smooth=False), body)
+        part.add(cylinder(center, add(center, mul(aim, 0.012)), r, 16, smooth=True), lens, slot)
 
 
 def lamp_box(part, center, half, lens=LAMP, slot="lamp", body=BLACK, aim=(0, 0, 1)):
     """A rectangular lamp: a black housing with a lens on the aim side (aim along an axis)."""
-    _hx, _hy, _hz = half
-    part.add(box(half, center, chamfer=0.006), body)
+    part.spec("lamp_box", center=center, half=half, aim=aim, lens=lens, slot=slot, body=body)
     ax = max(range(3), key=lambda i: abs(aim[i]))
     sgn = 1 if aim[ax] > 0 else -1
     lh = list(half)
@@ -123,33 +177,44 @@ def lamp_box(part, center, half, lens=LAMP, slot="lamp", body=BLACK, aim=(0, 0, 
     lc = list(center)
     lc[ax] += sgn * (half[ax] + 0.004)
     lh = [v * 0.85 if i != ax else v for i, v in enumerate(lh)]
-    part.add(box(tuple(lh), tuple(lc)), lens, slot)
+    with tagged("lamp_box"):
+        part.add(box(half, center, chamfer=0.006), body)
+        part.add(box(tuple(lh), tuple(lc)), lens, slot)
 
 
 def mirror(part, arm_from, head, half=(0.03, 0.2, 0.11), facing=(0, 0, -1)):
     """A west-coast mirror: a bracket bar from the cab to a black head with mirror glass."""
-    part.add(rail([arm_from, head], 0.014, 8), BLACK)
-    part.add(box(half, head, chamfer=0.01), BLACK)
+    part.spec("mirror", arm_from=arm_from, head=head, half=half, facing=facing)
     hx, hy, hz = half
     if abs(facing[2]) > 0.5:
         glass = box((hx * 0.8, hy * 0.88, 0.004), add(head, (0, 0, facing[2] * (hz + 0.003))))
     else:
         glass = box((0.004, hy * 0.88, hz * 0.8), add(head, (facing[0] * (hx + 0.003), 0, 0)))
-    part.add(glass, "#9fb4c4", "mirror")
+    with tagged("mirror"):
+        part.add(rail([arm_from, head], 0.014, 8), BLACK)
+        part.add(box(half, head, chamfer=0.01), BLACK)
+        part.add(glass, "#9fb4c4", "mirror")
 
 
 def handrail(part, points, r=0.016, colour="#e6b31e"):
-    part.add(rail(points, r, 8), colour)
+    part.spec("handrail", points=points, r=r, colour=colour)
+    part.add(rail(points, r, 8), colour, tag="handrail")
 
 
 def ladder(part, x, z, y0, y1, half_w=0.22, rungs=4, colour=BLACK, facing=1):
     """A step ladder at x, z from y0 to y1, its rungs across z."""
-    for side in (-1, 1):
-        part.add(box((0.012, (y1 - y0) / 2, 0.025), (x, (y0 + y1) / 2, z + side * half_w)), colour)
-    for i in range(rungs):
-        y = y0 + (y1 - y0) * (i + 0.5) / rungs
-        part.add(box((0.10, 0.012, half_w), (x + facing * 0.08, y, z), chamfer=0.003), colour)
-        part.add(box((0.012, 0.012, half_w), (x, y, z)), colour)
+    part.spec(
+        "ladder", x=x, z=z, y0=y0, y1=y1, half_w=half_w, rungs=rungs, colour=colour, facing=facing
+    )
+    with tagged("ladder"):
+        for side in (-1, 1):
+            part.add(
+                box((0.012, (y1 - y0) / 2, 0.025), (x, (y0 + y1) / 2, z + side * half_w)), colour
+            )
+        for i in range(rungs):
+            y = y0 + (y1 - y0) * (i + 0.5) / rungs
+            part.add(box((0.10, 0.012, half_w), (x + facing * 0.08, y, z), chamfer=0.003), colour)
+            part.add(box((0.012, 0.012, half_w), (x, y, z)), colour)
 
 
 def cylinder_parts(
@@ -180,20 +245,35 @@ def cylinder_parts(
     # parts' turned frames, so in the part's own frame they run along +z).
     u = norm(d)
     eye = bore * 0.55
-    b.add(cylinder(base_at, add(base_at, mul(u, barrel_len)), bore / 2, 16), colour)
-    b.add(
-        cylinder(
-            add(base_at, mul(u, barrel_len - 0.03)),
-            add(base_at, mul(u, barrel_len)),
-            bore / 2 * 1.12,
-            16,
-        ),
-        colour,
-    )
-    b.add(_eye(base_at, eye, bore * 0.9), colour)
     shaft_len = max(L - barrel_len * 0.6, 0.15)
-    s.add(cylinder(end_at, sub(end_at, mul(u, shaft_len)), rod / 2, 12), rod_colour)
-    s.add(_eye(end_at, eye, rod * 1.2), colour)
+    b.spec(
+        "cylinder",
+        prefix=prefix,
+        base_at=base_at,
+        end_at=end_at,
+        base_part=base_parent,
+        end_part=end_parent,
+        bore=bore,
+        rod=rod,
+        barrel_len=barrel_len,
+        shaft_len=shaft_len,
+        colour=colour,
+        rod_colour=rod_colour,
+    )
+    with tagged("cylinder"):
+        b.add(cylinder(base_at, add(base_at, mul(u, barrel_len)), bore / 2, 16), colour)
+        b.add(
+            cylinder(
+                add(base_at, mul(u, barrel_len - 0.03)),
+                add(base_at, mul(u, barrel_len)),
+                bore / 2 * 1.12,
+                16,
+            ),
+            colour,
+        )
+        b.add(_eye(base_at, eye, bore * 0.9), colour)
+        s.add(cylinder(end_at, sub(end_at, mul(u, shaft_len)), rod / 2, 12), rod_colour)
+        s.add(_eye(end_at, eye, rod * 1.2), colour)
     return {
         "base": prefix + "_base",
         "end": prefix + "_end",
@@ -209,12 +289,14 @@ def _eye(at, r, width):
 
 
 def beacon(part, at, r=0.075, h=0.12):
-    part.add(cylinder(at, add(at, (0, 0.03, 0)), r * 1.15, 16, smooth=False), BLACK)
-    part.add(
-        lathe([(r, 0.03), (r * 0.9, h), (r * 0.25, h + 0.02)], at, "y", 16, smooth=True),
-        AMBER,
-        "beacon",
-    )
+    part.spec("beacon", at=at, r=r, h=h)
+    with tagged("beacon"):
+        part.add(cylinder(at, add(at, (0, 0.03, 0)), r * 1.15, 16, smooth=False), BLACK)
+        part.add(
+            lathe([(r, 0.03), (r * 0.9, h), (r * 0.25, h + 0.02)], at, "y", 16, smooth=True),
+            AMBER,
+            "beacon",
+        )
 
 
 def rops_cab(
@@ -230,9 +312,37 @@ def rops_cab(
     slot="paint",
     front_rake=0.0,
     roof_overhang=0.06,
+    dx=0.0,
+    controls="levers",
+    door=1,
 ):
     """A ROPS cab: four posts, a roof with a small overhang, dark glass on every side and a floor
-    plate. z0 is the rear, z1 the front; front_rake moves the front glass's top back by that much."""
+    plate. z0 is the rear, z1 the front; front_rake moves the front glass's top back by that much;
+    dx moves the whole cab across. controls ("levers", "wheel" or "joysticks") and door (+1 left,
+    -1 right) tell the Blender pass what to build inside it and where its door is."""
+    part.spec(
+        "rops_cab",
+        z0=z0,
+        z1=z1,
+        y0=y0,
+        y1=y1,
+        hw=hw,
+        colour=colour,
+        slot=slot,
+        front_rake=front_rake,
+        roof_overhang=roof_overhang,
+        dx=dx,
+        controls=controls,
+        door=door,
+    )
+    tmp = Part("tmp", (0.0, 0.0, 0.0), None)
+    _cab_blockout(tmp, z0, z1, y0, y1, hw, colour, glass, post, slot, front_rake, roof_overhang)
+    for (pslot, area, _tag), lst in tmp.prims.items():
+        for mesh, col in lst:
+            part.add(mesh.moved((dx, 0.0, 0.0)), col, pslot, area, "rops_cab")
+
+
+def _cab_blockout(part, z0, z1, y0, y1, hw, colour, glass, post, slot, front_rake, roof_overhang):
     part.add(box((hw + 0.02, 0.03, (z1 - z0) / 2 + 0.02), (0.0, y0, (z0 + z1) / 2)), "#2a2b2d")
     for sx in (-1, 1):
         for zz, rake in ((z0, 0.0), (z1, front_rake)):
@@ -291,6 +401,7 @@ def rops_cab(
         part.add(flat_poly([(p[0], p[1], p[2] - sgn * 0.01) for p in reversed(pane)]), glass)
     # Door handle and grab rails on the left (entry) side.
     part.add(box((0.012, 0.015, 0.10), (hw + 0.012, (y0 + y1) / 2, (z0 + z1) / 2)), "#bbbbbb")
-    handrail(
-        part, [(hw + 0.04, y0 + 0.2, z0 + 0.15), (hw + 0.04, y1 - 0.4, z0 + 0.15)], colour="#1d1e20"
+    part.add(
+        rail([(hw + 0.04, y0 + 0.2, z0 + 0.15), (hw + 0.04, y1 - 0.4, z0 + 0.15)], 0.016, 8),
+        "#1d1e20",
     )
