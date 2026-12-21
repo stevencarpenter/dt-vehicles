@@ -357,14 +357,15 @@ rig = "dtv_heavy_wrecker_rig.toml"
 color = [0.95, 0.69, 0.04]
 trim = [0.12, 0.12, 0.13]
 frames = [{ body = "chassis", at = [0.0, 0.0, 0.0] }]
+coarse = "dtv_heavy_wrecker.coarse"
 
 [model.paint]
 cab = [0.95, 0.69, 0.04]
 cases = [0.69, 0.12, 0.12]
 hook = [0.95, 0.69, 0.04]
+hubs = [0.17, 0.17, 0.18]
 rams = [0.11, 0.11, 0.12]
 shocks = [0.16, 0.36, 0.69]
-hubs = [0.17, 0.17, 0.18]
 
 [[lamp]]
 part = "body"

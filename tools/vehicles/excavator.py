@@ -18,6 +18,7 @@ one maker's machine):
 # pyright: reportAttributeAccessIssue=false
 
 import math
+from typing import ClassVar
 
 import geom as g
 import parts as P
@@ -57,6 +58,12 @@ def _elev(p0, p1):
 
 class Excavator:
     VERSION = 2
+    # The undercarriage in black and the bucket in the body colour, as the 36 t class is sold.
+    PAINT_AREAS: ClassVar[dict[str, list[float]]] = {
+        "track_frames": [0.13, 0.13, 0.14],
+        "track_wheels": [0.15, 0.15, 0.16],
+        "carbody": [0.13, 0.13, 0.14],
+    }
 
     # Spec values, set from the keyword arguments of each instance below.
     MOD_ID: str
@@ -131,6 +138,7 @@ class Excavator:
     bucket_rate: float
     bucket_relief: int
     blade: bool
+    track_style: str
     power: int
     idle_rpm: int
     rated_rpm: int
@@ -176,6 +184,21 @@ class Excavator:
         B = _pt(S, self.stick[1], self.stick[0])
         T = _pt(B, self.bucket[1], self.bucket[0])
         self.F, self.K, self.S, self.B, self.T = F, K, S, B, T
+        # The cylinders' pins at rest, in (y, z).
+        bh = self.boom_hh
+        self.tail = _pt(S, self.stick[1] + 180, self.stick_tail)
+        n1 = math.radians(self.boom1[1] - 90)  # below the boom's line
+        ob = _pt(F, self.boom1[1], self.boom1[0] * 0.62)
+        self.on_boom = (ob[0] + bh * 1.2 * math.sin(n1), ob[1] + bh * 1.2 * math.cos(n1))
+        self.boom_cyl_base = (
+            self.slew_at[1] + self.deck_h * 0.55,
+            self.foot[2] + self.boom_cyl_base_dz,
+        )
+        self.top_k = (K[0] + bh * 1.6, K[1] - bh * 0.4)
+        sp = _pt(S, self.stick[1], self.stick[0] * 0.22)
+        ny = math.radians(self.stick[1] + 90)
+        self.sb = (sp[0] + bh * 0.9 * math.sin(ny), sp[1] + bh * 0.9 * math.cos(ny))
+        self.lug = _pt(B, self.bucket[1] + 100, self.bucket[0] * 0.30)
 
     @property
     def station_y(self):
@@ -188,12 +211,91 @@ class Excavator:
     def p3(self, yz, x=None):
         return (self.foot[0] if x is None else x, yz[0], yz[1])
 
+    def layout(self):
+        """The measures the Blender pass's excavator parts are built to (blender/
+        detail_excavator.py), in the item's frame: pins as (y, z), x the boom's middle."""
+        y0, hw, zr = self.slew_at[1], self.house_hw, self.house_rear
+        pts, (cy, cz), r = self.bucket_profile()
+        d = math.radians(self.bucket[1])
+        tip = (math.sin(d), math.cos(d))
+        back = ((pts[4][0] - cy) / r, (pts[4][1] - cz) / r)
+        zs, rs = self.sprocket
+        zi, ri = self.idler
+        out = {
+            "scale": self.scale,
+            "fx": self.foot[0],
+            "F": self.F,
+            "K": self.K,
+            "S": self.S,
+            "B": self.B,
+            "T": self.T,
+            "tail": self.tail,
+            "on_boom": self.on_boom,
+            "top_k": self.top_k,
+            "sb": self.sb,
+            "lug": self.lug,
+            "boom_cyl_base": self.boom_cyl_base,
+            "boom_hw": self.boom_hw,
+            "boom_hh": self.boom_hh,
+            "stick_hw": self.stick_hw,
+            "boom_bore": self.boom_bore,
+            "stick_bore": self.stick_bore,
+            "bucket_bore": self.bucket_bore,
+            "bucket_w": self.bucket_w,
+            "bucket_c": (cy, cz),
+            "bucket_r": r,
+            "bucket_tip": tip,
+            "bucket_back": back,
+            "teeth": self.teeth,
+            "y0": y0,
+            "deck": y0 + self.deck_h,
+            "hw": hw,
+            "zr": zr,
+            "zf": self.house_front,
+            "cw_h": self.cw_h,
+            "hood_h": self.hood_h,
+            "tank_h": self.tank_h,
+            "ez0": zr * 0.80 + 0.05,
+            "ez1": self.cab_z0 - 0.05,
+            "rx0": -hw + 0.03,
+            "rx1": self.foot[0] - self.boom_hw - 0.12,
+            "cab_x": hw - self.cab_hw - 0.03,
+            "cab_hw": self.cab_hw,
+            "cab_z0": self.cab_z0,
+            "cab_z1": self.cab_z1,
+            "cab_h": self.cab_h,
+            "stack": (-hw * 0.5, y0 + self.deck_h + self.hood_h, zr * 0.80 + 0.5),
+            "stack_r": self.stack_r,
+            "stack_h": self.stack_h,
+            "car_y0": self.roller_bottom + 0.16,
+            "car_hw": self.gauge / 2 - self.shoe_w / 2 - 0.04,
+            "car_len": self.car_len,
+            "ring_r": self.ring_r,
+            "gauge": self.gauge,
+            "shoe_w": self.shoe_w,
+            "sprocket": (zs, self.roller_bottom + rs + 0.01, rs),
+            "idler": (zi, self.roller_bottom + ri + 0.01, ri),
+            "blade": self.blade,
+        }
+        if self.blade:
+            out.update(
+                blade_at=self.blade_at,
+                blade_w=self.blade_w,
+                blade_h=self.blade_h,
+                blade_z=self.blade_z,
+                blade_cyl_base=(self.blade_at[1] + 0.20, self.blade_at[2] - 0.15),
+                blade_cyl_end=(self.blade_h * 0.75, self.blade_z - 0.10),
+            )
+        return out
+
     # ------------------------------------------------------------------------------- model
     def model(self):
         m = g.Model(self.ITEM_ID)
         base = m.part("base", (0.0, 0.0, 0.0))
         self._carbody(base)
-        self._rig, _L, _n, _pitch = U.build(m, self.track, "base", prefix="uc")
+        self._rig, _L, _n, _pitch = U.build(
+            m, self.track, "base", prefix="uc", style=self.track_style
+        )
         house = m.part("house", self.slew_at, "base")
         self._house(m, house)
         self._arm(m)
@@ -205,100 +307,118 @@ class Excavator:
         y0 = self.roller_bottom + 0.16
         hw = self.gauge / 2 - self.shoe_w / 2 - 0.04
         # The car body between the track frames and the swing bearing on top.
-        p.add(
-            side_prism(
-                [
-                    (-self.car_len, y0 + 0.05),
-                    (-self.car_len - 0.15, y0 + 0.30),
-                    (-self.car_len, self.slew_at[1] - 0.10),
-                    (self.car_len, self.slew_at[1] - 0.10),
-                    (self.car_len + 0.15, y0 + 0.30),
-                    (self.car_len, y0 + 0.05),
-                ],
-                -hw,
-                hw,
-            ),
-            FRAME_DARK,
-        )
-        p.add(
-            lathe(
-                [(self.ring_r, self.slew_at[1] - 0.10), (self.ring_r, self.slew_at[1] - 0.01)],
-                (0.0, 0.0, 0.0),
-                "y",
-                40,
-            ),
-            DARK,
-        )
+        p.spec("excavator.carbody", **self.layout())
+        with g.tagged("excavator.carbody"):
+            p.add(
+                side_prism(
+                    [
+                        (-self.car_len, y0 + 0.05),
+                        (-self.car_len - 0.15, y0 + 0.30),
+                        (-self.car_len, self.slew_at[1] - 0.10),
+                        (self.car_len, self.slew_at[1] - 0.10),
+                        (self.car_len + 0.15, y0 + 0.30),
+                        (self.car_len, y0 + 0.05),
+                    ],
+                    -hw,
+                    hw,
+                ),
+                FRAME_DARK,
+            )
+            p.add(
+                lathe(
+                    [(self.ring_r, self.slew_at[1] - 0.10), (self.ring_r, self.slew_at[1] - 0.01)],
+                    (0.0, 0.0, 0.0),
+                    "y",
+                    40,
+                ),
+                DARK,
+            )
 
     def _cab_at(self, part, dx, z0, z1, y0, y1, hw):
-        tmp = g.Part("tmp", (0.0, 0.0, 0.0), None)
-        P.rops_cab(tmp, z0, z1, y0, y1, hw, YELLOW, front_rake=0.10, roof_overhang=0.03)
-        for (slot, area), lst in tmp.prims.items():
-            for mesh, col in lst:
-                part.add(mesh.moved((dx, 0.0, 0.0)), col, slot, area)
+        P.rops_cab(
+            part,
+            z0,
+            z1,
+            y0,
+            y1,
+            hw,
+            YELLOW,
+            front_rake=0.10,
+            roof_overhang=0.03,
+            dx=dx,
+            controls="joysticks",
+        )
 
     def _house(self, m, p):
         y0 = self.slew_at[1]
         hw, zr, zf = self.house_hw, self.house_rear, self.house_front
         deck = y0 + self.deck_h
         # Upper frame and deck.
-        p.add(
-            box(
-                (hw - 0.05, self.deck_h / 2, (zf - zr) / 2 - 0.25),
-                (0.0, y0 + self.deck_h / 2, (zf + zr) / 2 + 0.1),
-                chamfer=0.02,
-            ),
-            YELLOW,
-            "paint",
-        )
-        # Counterweight: a heavy curved casting at the rear, rounded in plan.
-        cw_r = -zr
-        span = math.degrees(math.asin(min(1.0, (hw - 0.02) / cw_r)))
-        segs = 18
-        for i in range(segs):
-            a0, a1 = (
-                math.radians(-span + 2 * span * i / segs),
-                math.radians(-span + 2 * span * (i + 1) / segs),
-            )
-            quad = []
-            for a in (a0, a1):
-                for r, y in (
-                    (cw_r * 0.80, y0 + 0.05),
-                    (cw_r * 0.80, deck + self.cw_h),
-                    (cw_r, deck + self.cw_h),
-                    (cw_r, y0 + 0.05),
-                ):
-                    quad.append((r * math.sin(a), y, -r * math.cos(a)))
-            p.add(g.hull(quad), CW, "dark")
-        # Engine hood behind the cab, and the right-hand tank and pump housings ahead of it.
-        ez0, ez1 = zr * 0.80 + 0.05, self.cab_z0 - 0.05
-        p.add(
-            box(
-                (hw - 0.06, self.hood_h / 2, (ez1 - ez0) / 2),
-                (0.0, deck + self.hood_h / 2, (ez0 + ez1) / 2),
-                chamfer=0.03,
-            ),
-            YELLOW,
-            "paint",
-        )
-        for i in range(4):
+        p.spec("excavator.deck", **self.layout())
+        with g.tagged("excavator.deck"):
             p.add(
                 box(
-                    (0.30, 0.005, 0.012),
-                    (-hw * 0.4, deck + self.hood_h + 0.005, ez0 + 0.25 + i * 0.12),
+                    (hw - 0.05, self.deck_h / 2, (zf - zr) / 2 - 0.25),
+                    (0.0, y0 + self.deck_h / 2, (zf + zr) / 2 + 0.1),
+                    chamfer=0.02,
                 ),
-                DARK,
+                YELLOW,
+                "paint",
             )
+        # Counterweight: a heavy curved casting at the rear, rounded in plan.
+        p.spec("excavator.counterweight", **self.layout())
+        with g.tagged("excavator.counterweight"):
+            cw_r = -zr
+            span = math.degrees(math.asin(min(1.0, (hw - 0.02) / cw_r)))
+            segs = 18
+            for i in range(segs):
+                a0, a1 = (
+                    math.radians(-span + 2 * span * i / segs),
+                    math.radians(-span + 2 * span * (i + 1) / segs),
+                )
+                quad = []
+                for a in (a0, a1):
+                    for r, y in (
+                        (cw_r * 0.80, y0 + 0.05),
+                        (cw_r * 0.80, deck + self.cw_h),
+                        (cw_r, deck + self.cw_h),
+                        (cw_r, y0 + 0.05),
+                    ):
+                        quad.append((r * math.sin(a), y, -r * math.cos(a)))
+                p.add(g.hull(quad), CW, "dark")
+        # Engine hood behind the cab, and the right-hand tank and pump housings ahead of it.
+        ez0, ez1 = zr * 0.80 + 0.05, self.cab_z0 - 0.05
+        p.spec("excavator.hood", **self.layout())
+        with g.tagged("excavator.hood"):
+            p.add(
+                box(
+                    (hw - 0.06, self.hood_h / 2, (ez1 - ez0) / 2),
+                    (0.0, deck + self.hood_h / 2, (ez0 + ez1) / 2),
+                    chamfer=0.03,
+                ),
+                YELLOW,
+                "paint",
+            )
+            for i in range(4):
+                p.add(
+                    box(
+                        (0.30, 0.005, 0.012),
+                        (-hw * 0.4, deck + self.hood_h + 0.005, ez0 + 0.25 + i * 0.12),
+                    ),
+                    DARK,
+                )
         rx0, rx1 = -hw + 0.03, self.foot[0] - self.boom_hw - 0.12
-        p.add(
-            box(
-                ((rx1 - rx0) / 2, self.tank_h / 2, (zf - 0.05 - ez1) / 2),
-                ((rx0 + rx1) / 2, deck + self.tank_h / 2, (zf - 0.05 + ez1) / 2),
-                chamfer=0.03,
-            ),
-            YELLOW,
-            "paint",
-        )
+        p.spec("excavator.tanks", **self.layout())
+        with g.tagged("excavator.tanks"):
+            p.add(
+                box(
+                    ((rx1 - rx0) / 2, self.tank_h / 2, (zf - 0.05 - ez1) / 2),
+                    ((rx0 + rx1) / 2, deck + self.tank_h / 2, (zf - 0.05 + ez1) / 2),
+                    chamfer=0.03,
+                ),
+                YELLOW,
+                "paint",
+            )
         P.handrail(
             p,
             [
@@ -311,27 +431,31 @@ class Excavator:
         )
         # Exhaust stack and the air cleaner on the hood.
         ex = (-hw * 0.5, deck + self.hood_h, ez0 + 0.45)
-        p.add(cylinder(ex, (ex[0], ex[1] + self.stack_h, ex[2]), self.stack_r, 14), DARK)
+        p.spec("excavator.stack", **self.layout())
+        with g.tagged("excavator.stack"):
+            p.add(cylinder(ex, (ex[0], ex[1] + self.stack_h, ex[2]), self.stack_r, 14), DARK)
         # The cab, on the left front.
         cx = hw - self.cab_hw - 0.03
         self._cab_at(p, cx, self.cab_z0, self.cab_z1, deck, deck + self.cab_h, self.cab_hw)
         # The boom foot's bracket.
         fx, fy, fz = self.foot
-        for s in (-1, 1):
-            p.add(
-                side_prism(
-                    [
-                        (fz - 0.9, y0 + 0.05),
-                        (fz + 0.25, y0 + 0.05),
-                        (fz + 0.25, fy + 0.15),
-                        (fz - 0.25, fy + 0.25),
-                        (fz - 0.9, deck),
-                    ],
-                    fx + s * (self.boom_hw + 0.02) - 0.03,
-                    fx + s * (self.boom_hw + 0.02) + 0.03,
-                ),
-                FRAME_DARK,
-            )
+        p.spec("excavator.foot", **self.layout())
+        with g.tagged("excavator.foot"):
+            for s in (-1, 1):
+                p.add(
+                    side_prism(
+                        [
+                            (fz - 0.9, y0 + 0.05),
+                            (fz + 0.25, y0 + 0.05),
+                            (fz + 0.25, fy + 0.15),
+                            (fz - 0.25, fy + 0.25),
+                            (fz - 0.9, deck),
+                        ],
+                        fx + s * (self.boom_hw + 0.02) - 0.03,
+                        fx + s * (self.boom_hw + 0.02) + 0.03,
+                    ),
+                    FRAME_DARK,
+                )
         # Lamps: on the house front by the boom and on the cab roof.
         P.lamp_box(p, (rx1 - 0.15, deck + self.tank_h + 0.05, zf - 0.08), (0.07, 0.05, 0.03))
         P.lamp_box(p, (cx, deck + self.cab_h + 0.07, self.cab_z1 - 0.05), (0.08, 0.05, 0.04))
@@ -349,26 +473,28 @@ class Excavator:
         F, K, S, B = self.F, self.K, self.S, self.B
         bh = self.boom_hh
         boom = m.part("boom", self.p3(F), "house")
-        boom.add(_beam(fx, F, K, self.boom_hw, bh * 0.8, bh * 1.15), YELLOW, "paint")
-        boom.add(_beam(fx, K, S, self.boom_hw * 0.92, bh * 1.15, bh * 0.70), YELLOW, "paint")
-        boom.add(
-            lathe(
-                [(bh * 0.7, -self.boom_hw - 0.02), (bh * 0.7, self.boom_hw + 0.02)],
-                self.p3(F),
-                "x",
-                20,
-            ),
-            FRAME_DARK,
-        )
-        boom.add(
-            lathe(
-                [(bh * 0.5, -self.boom_hw - 0.04), (bh * 0.5, self.boom_hw + 0.04)],
-                self.p3(S),
-                "x",
-                20,
-            ),
-            FRAME_DARK,
-        )
+        boom.spec("excavator.boom", **self.layout())
+        with g.tagged("excavator.boom"):
+            boom.add(_beam(fx, F, K, self.boom_hw, bh * 0.8, bh * 1.15), YELLOW, "paint")
+            boom.add(_beam(fx, K, S, self.boom_hw * 0.92, bh * 1.15, bh * 0.70), YELLOW, "paint")
+            boom.add(
+                lathe(
+                    [(bh * 0.7, -self.boom_hw - 0.02), (bh * 0.7, self.boom_hw + 0.02)],
+                    self.p3(F),
+                    "x",
+                    20,
+                ),
+                FRAME_DARK,
+            )
+            boom.add(
+                lathe(
+                    [(bh * 0.5, -self.boom_hw - 0.04), (bh * 0.5, self.boom_hw + 0.04)],
+                    self.p3(S),
+                    "x",
+                    20,
+                ),
+                FRAME_DARK,
+            )
         P.lamp_box(
             boom,
             (fx + self.boom_hw + 0.06, K[0] - 0.2, K[1] - 0.25),
@@ -376,24 +502,22 @@ class Excavator:
             aim=(0, 0, 1),
         )
         stick = m.part("stick", self.p3(S), "boom")
-        tail = _pt(S, self.stick[1] + 180, self.stick_tail)
-        stick.add(_beam(fx, tail, B, self.stick_hw, bh * 0.65, bh * 0.45), YELLOW, "paint")
-        stick.add(
-            lathe(
-                [(bh * 0.40, -self.stick_hw - 0.03), (bh * 0.40, self.stick_hw + 0.03)],
-                self.p3(B),
-                "x",
-                18,
-            ),
-            FRAME_DARK,
-        )
+        stick.spec("excavator.stick", **self.layout())
+        with g.tagged("excavator.stick"):
+            stick.add(_beam(fx, self.tail, B, self.stick_hw, bh * 0.65, bh * 0.45), YELLOW, "paint")
+            stick.add(
+                lathe(
+                    [(bh * 0.40, -self.stick_hw - 0.03), (bh * 0.40, self.stick_hw + 0.03)],
+                    self.p3(B),
+                    "x",
+                    18,
+                ),
+                FRAME_DARK,
+            )
         self._bucket(m)
         # Cylinders: boom pair, stick and bucket.
         cy = []
-        n1 = math.radians(self.boom1[1] - 90)  # below the boom's line
-        on_boom = _pt(F, self.boom1[1], self.boom1[0] * 0.62)
-        on_boom = (on_boom[0] + bh * 1.2 * math.sin(n1), on_boom[1] + bh * 1.2 * math.cos(n1))
-        base = (self.slew_at[1] + self.deck_h * 0.55, self.foot[2] + self.boom_cyl_base_dz)
+        on_boom, base, top_k, tail = self.on_boom, self.boom_cyl_base, self.top_k, self.tail
         for s in (-1, 1):
             tag = "l" if s > 0 else "r"
             x = fx + s * (self.boom_hw + self.boom_bore * 0.6)
@@ -409,7 +533,6 @@ class Excavator:
                     self.boom_barrel,
                 )
             )
-        top_k = (K[0] + bh * 1.6, K[1] - bh * 0.4)
         cy.append(
             (
                 "stick_cyl",
@@ -422,15 +545,11 @@ class Excavator:
                 self.stick_barrel,
             )
         )
-        sp = _pt(S, self.stick[1], self.stick[0] * 0.22)
-        ny = math.radians(self.stick[1] + 90)
-        sb = (sp[0] + bh * 0.9 * math.sin(ny), sp[1] + bh * 0.9 * math.cos(ny))
-        lug = _pt(B, self.bucket[1] + 100, self.bucket[0] * 0.30)
         cy.append(
             (
                 "bucket_cyl",
-                (fx, *sb),
-                (fx, *lug),
+                (fx, *self.sb),
+                (fx, *self.lug),
                 "stick",
                 "bucket",
                 self.bucket_bore,
@@ -467,73 +586,81 @@ class Excavator:
     def _bucket(self, m):
         fx = self.foot[0]
         b = m.part("bucket", self.p3(self.B), "stick")
-        W = self.bucket_w
-        pts, (_cy, _cz), _r = self.bucket_profile()
-        b.add(
-            plate([(z, y) for y, z in pts], fx - W / 2 + 0.02, fx + W / 2 - 0.02, 0.03),
-            YELLOW,
-            "paint",
-        )
-        b.add(
-            plate([(z, y) for y, z in reversed(pts)], fx - W / 2 + 0.02, fx + W / 2 - 0.02, 0.03),
-            FRAME_DARK,
-        )
-        for s in (-1, 1):
-            x = fx + s * (W / 2 - 0.01)
-            b.add(side_prism([(z, y) for y, z in pts], x - 0.012, x + 0.012), YELLOW, "paint")
-        # The hinge ears and the lip with its teeth.
-        b.add(
-            lathe(
-                [
-                    (0.10 * self.scale, -self.stick_hw - 0.06),
-                    (0.10 * self.scale, self.stick_hw + 0.06),
-                ],
-                self.p3(self.B),
-                "x",
-                16,
-            ),
-            FRAME_DARK,
-        )
-        ty, tz = pts[0]
-        d = math.radians(self.bucket[1])
-        dy, dz = math.sin(d), math.cos(d)
-        b.add(
-            box((W / 2 - 0.02, 0.02 * self.scale, 0.05 * self.scale), (fx, ty, tz)), EDGE, "steel"
-        )
-        for i in range(self.teeth):
-            x = fx - W / 2 + 0.08 * self.scale + i * (W - 0.16 * self.scale) / (self.teeth - 1)
-            L = 0.17 * self.scale
-            tip = (ty + dy * L, tz + dz * L)
-            qs = []
-            for (py, pz), w, h in (
-                ((ty, tz), 0.045 * self.scale, 0.035 * self.scale),
-                (tip, 0.02 * self.scale, 0.008),
-            ):
-                for sx in (-1, 1):
-                    for sh in (-1, 1):
-                        qs.append((x + sx * w, py + sh * h * dz, pz - sh * h * dy))
-            b.add(g.hull(qs), EDGE, "steel")
+        b.spec("excavator.bucket", **self.layout())
+        with g.tagged("excavator.bucket"):
+            W = self.bucket_w
+            pts, (_cy, _cz), _r = self.bucket_profile()
+            b.add(
+                plate([(z, y) for y, z in pts], fx - W / 2 + 0.02, fx + W / 2 - 0.02, 0.03),
+                YELLOW,
+                "paint",
+            )
+            b.add(
+                plate(
+                    [(z, y) for y, z in reversed(pts)], fx - W / 2 + 0.02, fx + W / 2 - 0.02, 0.03
+                ),
+                FRAME_DARK,
+            )
+            for s in (-1, 1):
+                x = fx + s * (W / 2 - 0.01)
+                b.add(side_prism([(z, y) for y, z in pts], x - 0.012, x + 0.012), YELLOW, "paint")
+            # The hinge ears and the lip with its teeth.
+            b.add(
+                lathe(
+                    [
+                        (0.10 * self.scale, -self.stick_hw - 0.06),
+                        (0.10 * self.scale, self.stick_hw + 0.06),
+                    ],
+                    self.p3(self.B),
+                    "x",
+                    16,
+                ),
+                FRAME_DARK,
+            )
+            ty, tz = pts[0]
+            d = math.radians(self.bucket[1])
+            dy, dz = math.sin(d), math.cos(d)
+            b.add(
+                box((W / 2 - 0.02, 0.02 * self.scale, 0.05 * self.scale), (fx, ty, tz)),
+                EDGE,
+                "steel",
+            )
+            for i in range(self.teeth):
+                x = fx - W / 2 + 0.08 * self.scale + i * (W - 0.16 * self.scale) / (self.teeth - 1)
+                L = 0.17 * self.scale
+                tip = (ty + dy * L, tz + dz * L)
+                qs = []
+                for (py, pz), w, h in (
+                    ((ty, tz), 0.045 * self.scale, 0.035 * self.scale),
+                    (tip, 0.02 * self.scale, 0.008),
+                ):
+                    for sx in (-1, 1):
+                        for sh in (-1, 1):
+                            qs.append((x + sx * w, py + sh * h * dz, pz - sh * h * dy))
+                b.add(g.hull(qs), EDGE, "steel")
         self.tip_out = (ty + dy * 0.17 * self.scale, tz + dz * 0.17 * self.scale)
 
     def _blade(self, m):
         bl = m.part("blade", self.blade_at, "base")
-        W, H, z = self.blade_w, self.blade_h, self.blade_z
-        prof = [(0.0, z + 0.06), (H * 0.25, z), (H * 0.65, z - 0.01), (H, z + 0.04)]
-        bl.add(plate([(zz, y) for y, zz in prof], -W / 2, W / 2, 0.025), YELLOW, "paint")
-        bl.add(box((W / 2 - 0.02, 0.025, 0.012), (0.0, 0.03, z + 0.05)), EDGE, "steel")
-        for s in (-1, 1):
-            bl.add(
-                _beam(
-                    s * 0.45,
-                    (self.blade_at[1], self.blade_at[2]),
-                    (H * 0.5, z - 0.05),
-                    0.04,
-                    0.06,
-                    0.08,
-                ),
-                YELLOW,
-                "paint",
-            )
+        bl.spec("excavator.blade", **self.layout())
+        with g.tagged("excavator.blade"):
+            W, H, z = self.blade_w, self.blade_h, self.blade_z
+            prof = [(0.0, z + 0.06), (H * 0.25, z), (H * 0.65, z - 0.01), (H, z + 0.04)]
+            bl.add(plate([(zz, y) for y, zz in prof], -W / 2, W / 2, 0.025), YELLOW, "paint")
+            bl.add(box((W / 2 - 0.02, 0.025, 0.012), (0.0, 0.03, z + 0.05)), EDGE, "steel")
+            for s in (-1, 1):
+                bl.add(
+                    _beam(
+                        s * 0.45,
+                        (self.blade_at[1], self.blade_at[2]),
+                        (H * 0.5, z - 0.05),
+                        0.04,
+                        0.06,
+                        0.08,
+                    ),
+                    YELLOW,
+                    "paint",
+                )
         self._cyl.append(
             P.cylinder_parts(
                 m,
@@ -892,7 +1019,7 @@ class Excavator:
                     "body": "house",
                     "eye": [
                         round(cab_x, 3),
-                        round(deck + self.cab_h * 0.62, 3),
+                        round(deck + max(self.cab_h * 0.62, 1.21), 3),  # a sitting driver's eye
                         round((self.cab_z0 + self.cab_z1) / 2 + 0.15, 3),
                     ],
                     "fov_deg": 75,
@@ -1056,6 +1183,7 @@ LARGE = Excavator(
     carriers=((0.85, 0.13), (-0.85, 0.13)),
     track_len=4.94,
     shoe_colour="#3a3b3d",
+    track_style="single",
     keyed=1.0,
     wear=3,
     long_friction=2.0,
@@ -1138,6 +1266,7 @@ MINI = Excavator(
     carriers=((0.0, 0.06),),
     track_len=2.50,
     shoe_colour="#222326",
+    track_style="rubber",
     keyed=0.0,
     wear=1,
     long_friction=1.6,

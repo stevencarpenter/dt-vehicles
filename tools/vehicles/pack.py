@@ -44,8 +44,8 @@ def _prims(model):
     for p in model.ordered():
         inv = transpose(p.rot) if p.rot else None
         prims = []
-        for (slot, area), meshes in sorted(
-            p.prims.items(), key=lambda kv: (SLOT_NUMBER[kv[0][0]], kv[0][1] or "")
+        for (slot, area, tag), meshes in sorted(
+            p.prims.items(), key=lambda kv: (SLOT_NUMBER[kv[0][0]], kv[0][1] or "", kv[0][2] or "")
         ):
             weld, pos, nrm, col, idx = {}, [], [], [], []
             for mesh, colour in meshes:
@@ -72,7 +72,7 @@ def _prims(model):
                             col.append(rgb)
                         idx.append(weld[key])
             if idx:
-                prims.append((slot, area, pos, nrm, col, idx))
+                prims.append((slot, area, tag, pos, nrm, col, idx))
         out.append((p, prims))
     return out
 
@@ -85,7 +85,7 @@ def write_mesh(model, path):
         t, r = model.local(p.name)
         parent = names.index(p.parent) if p.parent else -1
         parts += PART.pack(p.name.encode().ljust(32, b"\0"), parent, *t, *quat_of(r))
-        for slot, _area, pos, nrm, col, idx in prims:
+        for slot, _area, _tag, pos, nrm, col, idx in prims:
             ranges.append((pi, SLOT_NUMBER[slot], nidx, len(idx), nverts))
             for q, n, c in zip(pos, nrm, col, strict=True):
                 vbuf += VERT.pack(*q, *n, *c, 255)
@@ -171,8 +171,8 @@ def write_glb(model, path):
             node["rotation"] = [round(v, 7) for v in q]
         if prims:
             gprims = []
-            for slot, area, pos, nrm, col, idx in prims:
-                mname = f"{slot}:{area}" if area else slot
+            for slot, area, tag, pos, nrm, col, idx in prims:
+                mname = (f"{slot}:{area}" if area else slot) + (f"#{tag}" if tag else "")
                 if mname not in materials:
                     materials[mname] = len(materials)
                 lo = [min(v[i] for v in pos) for i in range(3)]
@@ -260,7 +260,7 @@ def check_closed_outward(model):
     wound outward as the game's packer requires. Open surfaces are not checked."""
     bad = []
     for p in model.ordered():
-        for (slot, _area), meshes in p.prims.items():
+        for (slot, _area, _tag), meshes in p.prims.items():
             for mesh, _ in meshes:
                 edges = {}
                 for a, b, c, *_ in mesh.tris:

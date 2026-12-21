@@ -85,8 +85,10 @@ max_deg = 95
 [[seat]]
 name = "cab"
 body = "house"
-eye = [0.97, 3.279, 0.85]
+eye = [0.97, 3.28, 0.85]
 fov_deg = 75
+spring = { hz = 1.6, damping = 0.35, travel = 0.03 }
+part = "cab_seat_sprung"
 
 [[engine]]
 name = "engine"
@@ -311,6 +313,18 @@ pitch = 0.972
 file = "dtv_excavator_large.mesh"
 rig = "dtv_excavator_large_rig.toml"
 color = [0.86, 0.6, 0.04]
+coarse = "dtv_excavator_large.coarse"
+inside = ["cab_"]
+see = true
+
+[model.paint]
+cab = [0.86, 0.6, 0.04]
+carbody = [0.13, 0.13, 0.14]
+counterweight = [0.86, 0.6, 0.04]
+cylinders = [0.86, 0.6, 0.04]
+roof = [0.86, 0.6, 0.04]
+track_frames = [0.13, 0.13, 0.14]
+track_wheels = [0.15, 0.15, 0.16]
 
 [[lamp]]
 part = "house"
@@ -335,3 +349,95 @@ aim = [0.0, 1.0, 0.0]
 [warning_light]
 part = "house"
 at = [0.67, 4.16, 0.7]
+
+[[driver]]
+seat = "cab"
+clip = "Drive_Excavator"
+on = "cab_seat_sprung"
+hands = [{ part = "cab_lever_l", mark = "grip" }, { part = "cab_lever_r", mark = "grip" }]
+feet = [{  }, {  }]
+
+[[hose]]
+from = "house"
+at = [-0.3798, 0.485, 1.9757]
+out = [0.0, 0.9965, 0.0836]
+to = "boom_cyl_r_barrel"
+to_at = [0.0238, 0.085, 0.1638]
+to_out = [1.0, 0.0, 0.0]
+length = 0.335
+radius = 0.0145
+
+[[hose]]
+from = "house"
+at = [-0.3798, 0.5201, 1.927]
+out = [0.0, 0.9965, 0.0836]
+to = "boom_cyl_r_barrel"
+to_at = [0.0, 0.1114, 0.1288]
+to_out = [0.0, 0.0, -1.0]
+length = 0.32
+radius = 0.0145
+
+[[hose]]
+from = "house"
+at = [0.0797, 0.485, 1.9757]
+out = [0.0, 0.9965, 0.0836]
+to = "boom_cyl_l_barrel"
+to_at = [-0.0238, 0.085, 0.1638]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.335
+radius = 0.0145
+
+[[hose]]
+from = "house"
+at = [0.0797, 0.5201, 1.927]
+out = [0.0, 0.9965, 0.0836]
+to = "boom_cyl_l_barrel"
+to_at = [0.0, 0.1114, 0.1288]
+to_out = [0.0, 0.0, -1.0]
+length = 0.32
+radius = 0.0145
+
+[[hose]]
+from = "boom"
+at = [0.1808, 3.5476, 2.2995]
+out = [0.0, 0.2382, 0.9712]
+to = "stick_cyl_barrel"
+to_at = [0.0266, 0.095, 0.1725]
+to_out = [1.0, 0.0, 0.0]
+length = 0.35
+radius = 0.0162
+
+[[hose]]
+from = "boom"
+at = [0.1808, 3.605, 2.3172]
+out = [0.0, 0.2382, 0.9712]
+to = "stick_cyl_barrel"
+to_at = [0.0, 0.1244, 0.1375]
+to_out = [0.0, 0.0, -1.0]
+length = 0.337
+radius = 0.0162
+
+[[hose]]
+from = "stick"
+at = [0.168, -0.3005, 0.7378]
+out = [0.0, -0.3404, 0.9403]
+to = "bucket_cyl_barrel"
+to_at = [0.0224, 0.08, 0.1594]
+to_out = [1.0, 0.0, 0.0]
+length = 0.327
+radius = 0.0136
+
+[[hose]]
+from = "stick"
+at = [0.168, -0.2627, 0.7843]
+out = [0.0, -0.3404, 0.9403]
+to = "bucket_cyl_barrel"
+to_at = [0.0, 0.1048, 0.1244]
+to_out = [0.0, 0.0, -1.0]
+length = 0.312
+radius = 0.0136
+
+[hose_look]
+radius = 0.015
+pitch = 0
+color = [0.07, 0.07, 0.075]

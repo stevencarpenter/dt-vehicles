@@ -71,6 +71,8 @@ name = "cab"
 body = "hull"
 eye = [0.0, 3.03, -1.1]
 fov_deg = 72
+spring = { hz = 1.6, damping = 0.35, travel = 0.03 }
+part = "cab_seat_sprung"
 
 [[engine]]
 name = "engine"
@@ -285,6 +287,22 @@ pitch = 0.954
 file = "dtv_dozer_large.mesh"
 rig = "dtv_dozer_large_rig.toml"
 color = [0.86, 0.6, 0.04]
+coarse = "dtv_dozer_large.coarse"
+inside = ["cab_"]
+see = true
+
+[model.paint]
+blade = [0.86, 0.6, 0.04]
+cab = [0.86, 0.6, 0.04]
+cylinders = [0.86, 0.6, 0.04]
+fenders = [0.86, 0.6, 0.04]
+hood = [0.86, 0.6, 0.04]
+push_frame = [0.86, 0.6, 0.04]
+rear = [0.86, 0.6, 0.04]
+ripper = [0.86, 0.6, 0.04]
+roof = [0.86, 0.6, 0.04]
+track_frames = [0.86, 0.6, 0.04]
+track_wheels = [0.86, 0.6, 0.04]
 
 [[lamp]]
 part = "hull"
@@ -326,3 +344,135 @@ aim = [0.0, 1.0, 0.0]
 [warning_light]
 part = "hull"
 at = [0.61, 3.64, -1.15]
+
+[[driver]]
+seat = "cab"
+clip = "Drive_Dozer"
+on = "cab_seat_sprung"
+hands = [{ part = "cab_lever_l", mark = "grip" }, { part = "cab_lever_r", mark = "grip" }]
+feet = [{  }, {  }]
+
+[[hose]]
+from = "hull"
+at = [-0.6235, 2.0766, 1.5638]
+out = [0.0, 0.0632, 0.998]
+to = "blade_lift_r_barrel"
+to_at = [0.0252, 0.09, 0.1681]
+to_out = [1.0, 0.0, 0.0]
+length = 0.343
+radius = 0.0153
+
+[[hose]]
+from = "hull"
+at = [-0.6235, 2.1299, 1.5913]
+out = [0.0, 0.0632, 0.998]
+to = "blade_lift_r_barrel"
+to_at = [0.0, 0.1179, 0.1331]
+to_out = [0.0, 0.0, -1.0]
+length = 0.329
+radius = 0.0153
+
+[[hose]]
+from = "hull"
+at = [0.6235, 2.0766, 1.5638]
+out = [0.0, 0.0632, 0.998]
+to = "blade_lift_l_barrel"
+to_at = [-0.0252, 0.09, 0.1681]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.343
+radius = 0.0153
+
+[[hose]]
+from = "hull"
+at = [0.6235, 2.1299, 1.5913]
+out = [0.0, 0.0632, 0.998]
+to = "blade_lift_l_barrel"
+to_at = [0.0, 0.1179, 0.1331]
+to_out = [0.0, 0.0, -1.0]
+length = 0.329
+radius = 0.0153
+
+[[hose]]
+from = "push_frame"
+at = [-1.265, 0.3776, 1.8083]
+out = [0.0, 0.8075, 0.5898]
+to = "blade_brace_r_barrel"
+to_at = [0.028, 0.1, 0.1768]
+to_out = [1.0, 0.0, 0.0]
+length = 0.358
+radius = 0.017
+
+[[hose]]
+from = "push_frame"
+at = [-1.265, 0.4329, 1.785]
+out = [0.0, 0.8075, 0.5898]
+to = "blade_brace_r_barrel"
+to_at = [0.0, 0.131, 0.1418]
+to_out = [0.0, 0.0, -1.0]
+length = 0.346
+radius = 0.017
+
+[[hose]]
+from = "push_frame"
+at = [1.265, 0.3776, 1.8083]
+out = [0.0, 0.8075, 0.5898]
+to = "blade_brace_l_barrel"
+to_at = [-0.028, 0.1, 0.1768]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.358
+radius = 0.017
+
+[[hose]]
+from = "push_frame"
+at = [1.265, 0.4329, 1.785]
+out = [0.0, 0.8075, 0.5898]
+to = "blade_brace_l_barrel"
+to_at = [0.0, 0.131, 0.1418]
+to_out = [0.0, 0.0, -1.0]
+length = 0.346
+radius = 0.017
+
+[[hose]]
+from = "hull"
+at = [-0.215, 1.8572, -2.1827]
+out = [0.0, 0.1041, -0.9946]
+to = "rip_cyl_r_barrel"
+to_at = [-0.028, 0.1, 0.1768]
+to_out = [-1.0, 0.0, 0.0]
+length = 0.358
+radius = 0.017
+
+[[hose]]
+from = "hull"
+at = [-0.215, 1.9116, -2.208]
+out = [0.0, 0.1041, -0.9946]
+to = "rip_cyl_r_barrel"
+to_at = [0.0, 0.131, 0.1418]
+to_out = [0.0, 0.0, -1.0]
+length = 0.346
+radius = 0.017
+
+[[hose]]
+from = "hull"
+at = [0.215, 1.8572, -2.1827]
+out = [0.0, 0.1041, -0.9946]
+to = "rip_cyl_l_barrel"
+to_at = [0.028, 0.1, 0.1768]
+to_out = [1.0, 0.0, 0.0]
+length = 0.358
+radius = 0.017
+
+[[hose]]
+from = "hull"
+at = [0.215, 1.9116, -2.208]
+out = [0.0, 0.1041, -0.9946]
+to = "rip_cyl_l_barrel"
+to_at = [0.0, 0.131, 0.1418]
+to_out = [0.0, 0.0, -1.0]
+length = 0.346
+radius = 0.017
+
+[hose_look]
+radius = 0.015
+pitch = 0
+color = [0.07, 0.07, 0.075]

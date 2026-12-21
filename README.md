@@ -17,6 +17,27 @@ Seven construction machines and an off-road wrecker for Dirt Town, built as nati
 
 The wrecker's cab and hood are cut from "1952 International R190 Snowplow" by Coyote56 on 3D Warehouse, used under the 3D Warehouse General Model License. Its fenders, chassis, wheels, plow, dump body and badge are removed. `just fetch-cab` downloads the source model into the git-ignored `vendor/` folder before a build.
 
+## Models
+
+A model is made in two passes, and `just build` runs both.
+
+1. The generator (`tools/vehicles/<machine>.py`) builds the parts, plain shapes for them, and a list of specs. A spec asks for a detailed part: a track, a wheel, a cylinder, a cab, or one of the machine's own parts.
+2. Blender (`tools/vehicles/blender/finish.py`, run without a window) builds each spec's detailed part, rounds the edges of the plain shapes that stay, and bakes ambient occlusion into the vertex colours. The game has no textures and no ambient occlusion for a mod's model, so the baked vertex colour carries both.
+
+The example pack's packer then writes the `.mesh`, and its far copy tool writes the `.coarse` the game draws at a distance.
+
+| File in `tools/vehicles/blender/` | Holds |
+|---|---|
+| `core.py` | The mesh builders (`Geo`), the machine (`Machine`), the shading and the GLB writer |
+| `kit.py`, `kit_cab.py` | The parts every machine shares: tracks, wheels, cylinders, lamps, mirrors, rails, ladders and the cab with its inside |
+| `detail_<machine>.py` | One machine family's own parts; a spec kind `<machine>.<part>` names its handler there |
+| `finish.py`, `look.py` | The pass itself, and review pictures of a finished machine |
+| `heavy_wrecker.py` | The wrecker, modelled whole in Blender; the pass only shades it |
+
+`build.py` also writes what the finished model needs into the item file: a colour for each paint area (`[model.paint]`), the cab's inside (`inside`, `see`), the far copy (`coarse`), a driver on the seat (`[[driver]]`) and two hydraulic hoses for each cylinder (`[[hose]]`).
+
+`just look <item_id>` renders review pictures into `tools/vehicles/out/<item_id>/`, and `just render <item_id>` a four-view sheet of the finished GLB. The game itself writes a picture of every mod item into the profile's `mod-pictures` folder when a site loads.
+
 ## Sounds
 
 The machines use the game's own recordings and mixer figures, taken from the official example mods
@@ -32,7 +53,7 @@ and what is inference.
 
 ## Build and install
 
-1. Run `just build` to write `mods/`. It needs [uv](https://docs.astral.sh/uv/), which installs Python and the dev tools.
+1. Run `just build` to write `mods/`. It needs [uv](https://docs.astral.sh/uv/), which installs Python and the dev tools, Blender (the `BLENDER` variable names its program), and a C++ compiler for the far copy tool's first run.
 2. Run `just install` to copy the mods into each Dirt Town profile's `mods` folder.
 3. Start the game, then run `just log` to see which mods loaded or why one was refused.
 
@@ -54,9 +75,6 @@ To restore:
 3. If Steam reports a cloud conflict at the next start, choose the local files.
 
 `DT_BACKUPS` sets the archive folder. `DT_HOME` sets the game's data folder, which is `~/Library/Application Support/Dirt Town` by default.
-
-`just render <item_id>` draws a four-view review sheet with Blender into
-`tools/vehicles/out/<item_id>/sheet.png`.
 
 To share a mod, use the game's Mods page, which uploads a mod folder to the Steam Workshop.
 

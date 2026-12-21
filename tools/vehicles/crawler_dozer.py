@@ -19,7 +19,7 @@ import geom as g
 import parts as P
 import undercarriage as U
 import voices as V
-from geom import block, box, cylinder, lathe, plate, side_prism
+from geom import block, box, cylinder, lathe, plate, side_prism, tagged
 
 YELLOW = "#e0a812"
 DARK = "#1f2022"
@@ -133,14 +133,71 @@ class Dozer:
     def model(self):
         m = g.Model(self.ITEM_ID)
         hull = m.part("hull", (0.0, 0.0, 0.0))
-        self._hull(m, hull)
+        with tagged("dozer.hull"):
+            self._hull(m, hull)
         self._rig, L, n, pitch = U.build(m, self.track, "hull", prefix="uc")
         self.loop_len, self.shoes, self.shoe_pitch = L, n, pitch
-        self._push_frame(m)
+        with tagged("dozer.push_frame"):
+            self._push_frame(m)
         self._blade(m)
         if self.ripper:
             self._ripper(m)
+        self._specs(m)
         return m
+
+    def _specs(self, m):
+        """What the Blender pass builds in place of the tagged blockout (blender/detail_dozer.py)."""
+        m.spec(
+            "dozer.hull",
+            "hull",
+            zf=self.hood_front,
+            zr=self.hull_rear,
+            hw=self.hood_hw,
+            frame_hw=self.gauge / 2 - self.shoe_w / 2 - 0.08,
+            belly_y=self.belly_y,
+            hy0=self.belly_y + 0.45,
+            hy1=self.hood_top,
+            cab_z0=self.cab_z0,
+            cab_z1=self.cab_z1,
+            cab_hw=self.cab_hw,
+            fender_y=self.fender_y,
+            fender_front=self.fender_front,
+            fx0=self.hood_hw + 0.02,
+            fx1=self.gauge / 2 + self.shoe_w / 2 + 0.03,
+            stack_r=self.stack_r,
+            stack_h=self.stack_h,
+        )
+        gy, gz = self.gimbal[1], self.gimbal[2] - 0.12
+        m.spec(
+            "dozer.push_frame",
+            "push_frame",
+            arm_x=self.arm_x,
+            lift_at=self.lift_at,
+            gy=gy,
+            gz=gz,
+            six_way=self.six_way,
+            scale=self.blade_w / 3.94,
+        )
+        m.spec(
+            "dozer.blade",
+            "blade",
+            width=self.blade_w,
+            profile=self.blade_profile,
+            wing=self.wing,
+            six_way=self.six_way,
+            gimbal=self.gimbal,
+            arm=None if self.six_way else (self.arm_x, gy, gz),
+        )
+        if self.ripper:
+            m.spec(
+                "dozer.ripper",
+                "ripper",
+                rip_at=self.rip_at,
+                rip_z=self.rip_z,
+                tip_y=self.rip_tip_y,
+                hull_rear=self.hull_rear,
+                belly_y=self.belly_y,
+            )
 
     def _hull(self, m, p):
         zf, zr, hw = self.hood_front, self.hull_rear, self.hood_hw
@@ -333,6 +390,25 @@ class Dozer:
     def _blade(self, m):
         b = m.part("blade", self.gimbal, "push_frame")
         W, prof = self.blade_w, self.blade_profile
+        with tagged("dozer.blade"):
+            self._blade_blockout(b, W, prof)
+        # Cylinders to the blade.
+        for name, base_at, end_at, bp, bore, rod, barrel in self.cylinders():
+            self._cyl.append(
+                P.cylinder_parts(
+                    m,
+                    name,
+                    base_at,
+                    end_at,
+                    bp,
+                    "blade" if name.startswith("blade_") else bp,
+                    bore,
+                    rod,
+                    barrel,
+                )
+            )
+
+    def _blade_blockout(self, b, W, prof):
         face = [(z, y) for (y, z) in prof]
         b.add(plate(face, -W / 2 + 0.04, W / 2 - 0.04, 0.05), YELLOW, "paint")
         # Back plates and ribs behind the moldboard.
@@ -353,24 +429,28 @@ class Dozer:
         b.add(box((W / 2 - 0.30, 0.09, 0.025), (0.0, 0.09, ez - 0.01)), EDGE, "steel")
         for s in (-1, 1):
             b.add(box((0.15, 0.10, 0.03), (s * (W / 2 - 0.15), 0.10, ez - 0.01)), EDGE, "steel")
-        # Cylinders to the blade.
-        for name, base_at, end_at, bp, bore, rod, barrel in self.cylinders():
-            self._cyl.append(
-                P.cylinder_parts(
-                    m,
-                    name,
-                    base_at,
-                    end_at,
-                    bp,
-                    "blade" if name.startswith("blade_") else bp,
-                    bore,
-                    rod,
-                    barrel,
-                )
-            )
 
     def _ripper(self, m):
         r = m.part("ripper", self.rip_at, "hull")
+        with tagged("dozer.ripper"):
+            self._ripper_blockout(m, r)
+        rz, rtop, hz = self.rip_z, self.rip_at[1], self.hull_rear
+        for s in (-1, 1):
+            self._cyl.append(
+                P.cylinder_parts(
+                    m,
+                    f"rip_cyl_{'l' if s > 0 else 'r'}",
+                    (s * 0.40, self.fender_y + 0.05, hz + 0.08),
+                    (s * 0.40, rtop + 0.05, rz + 0.25),
+                    "hull",
+                    "ripper",
+                    0.20,
+                    0.11,
+                    0.55,
+                )
+            )
+
+    def _ripper_blockout(self, m, r):
         rz, rtop = self.rip_z, self.rip_at[1]
         # Mounting frame on the hull's rear and the beam the shank pocket hangs from.
         hz = self.hull_rear
@@ -413,20 +493,6 @@ class Dozer:
             EDGE,
             "steel",
         )
-        for s in (-1, 1):
-            self._cyl.append(
-                P.cylinder_parts(
-                    m,
-                    f"rip_cyl_{'l' if s > 0 else 'r'}",
-                    (s * 0.40, self.fender_y + 0.05, hz + 0.08),
-                    (s * 0.40, rtop + 0.05, rz + 0.25),
-                    "hull",
-                    "ripper",
-                    0.20,
-                    0.11,
-                    0.55,
-                )
-            )
 
     # The cylinders between the hull, the push frame and the blade: (name, base, end, base part, bore, rod, barrel).
     def cylinders(self):

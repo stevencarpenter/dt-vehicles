@@ -25,6 +25,10 @@ fmt:
 render item:
     {{blender}} --background --factory-startup --python tools/vehicles/render.py -- tools/vehicles/out/{{item}}/{{item}}.glb tools/vehicles/out/{{item}}/sheet.png
 
+# Render review pictures of one built item: just look dtv_dozer_large ["dx,dy,dz[,zoom][@x,y,z,span]" ...]
+look item *views:
+    {{blender}} --background --factory-startup --python tools/vehicles/blender/look.py -- {{item}} tools/vehicles/out/{{item}}/look.png {{views}}
+
 # Copy the built mods into the game's profile mods folder (each Steam profile's, or DT_MODS).
 install: build
     #!/usr/bin/env bash
